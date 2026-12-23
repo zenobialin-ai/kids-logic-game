@@ -66,6 +66,7 @@
  *   5. 錯題本：打開、按第一題的「立即重練此單元」、答對那個單元的新題目
  *   6. 學習分析：打開、關閉
  *   7. 重新整理頁面
+ *   8. 小熊野餐：5 題走完（第 1 題先答錯一次）、野餐結局、切回加法
  *
  * 【輸出】
  *   { pageErrors: { count, messages }, steps[], speech[], localStorage{} }
@@ -275,7 +276,7 @@ function makeCtx(page, clock, steps) {
   }
 
   async function switchTo(mode) {
-    await click('#navTabsContainer .tab-btn', mode - 1);
+    await click(`#navTabsContainer .tab-btn[data-mode="${mode}"]`);
     await tick(50);
   }
 
@@ -396,6 +397,31 @@ async function run(x, reload) {
   // 7. 重新整理
   await reload();
   await x.snap('reload');
+
+  // 8. 小熊野餐：動手拿／吃 → 答題 → 往前走，5 題到結局
+  await x.switchTo(8);
+  for (let i = 0; i < 5; i++) {
+    await x.page.evaluate(() => window.__regressSpeechFinish());
+    const q = await x.page.evaluate(() => {
+      /* eslint-disable no-undef */
+      const add = PICNIC_STORY[Picnic.step].op === 'add';
+      return { add, take: subTake, ans: add ? addA + addB : subTotal - subTake };
+      /* eslint-enable no-undef */
+    });
+    if (q.add) { await x.page.evaluate(() => { document.getElementById('pcPlateA').click(); document.getElementById('pcPlateB').click(); }); }
+    else for (let k = 0; k < q.take; k++) await x.page.evaluate(() => document.querySelector('#pcSpread .pc-item:not(.eaten)').click());
+    const pickOpt = ok => x.page.evaluate(([ans, ok]) =>
+      Array.from(document.querySelectorAll('#picnicChoices .choice-btn')).find(b => (Number(b.textContent) === ans) === ok).click(), [q.ans, ok]);
+    if (i === 0) { await pickOpt(false); await x.snap('picnic 1: wrong'); }
+    await pickOpt(true);
+    await x.tick(400);
+    await x.snap(`picnic ${i + 1}: correct`);
+    await x.page.evaluate(() => document.getElementById('pcNext').click());
+    await x.tick(50);
+  }
+  await x.snap('picnic: finale');
+  await x.switchTo(1);
+  await x.snap('picnic: back to addition');
 }
 
 async function main() {

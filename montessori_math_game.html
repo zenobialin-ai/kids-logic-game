@@ -2705,10 +2705,232 @@
       transform: translateX(-50%) translateY(0);
       opacity: 1;
     }
+
+    /* =========================================================================
+       🧺 小熊野餐（mode 8）：立體風格的場景。圖案都是 SVG 漸層＋陰影，不用外部檔案
+       ========================================================================= */
+    body.picnic-on .teacher-bear-station { display: none; }   /* 小熊搬進場景裡了 */
+    .pc-scene {
+      position: relative;
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto 14px;
+      border-radius: 28px;
+      overflow: hidden;
+      border: 5px solid #fff;
+      box-shadow: 0 14px 30px rgba(40,65,35,0.28), inset 0 -10px 24px rgba(30,80,20,0.18);
+      background: linear-gradient(#8fd3ff 0%, #d9f3ff 34%, #a9dc7c 35%, #6fb54a 100%);
+    }
+    .pc-back { position: absolute; left: 0; top: 0; width: 100%; height: 230px; pointer-events: none; }
+    .pc-cloud { animation: pcCloud 16s ease-in-out infinite alternate; }
+    @keyframes pcCloud { from { transform: translateX(-14px); } to { transform: translateX(26px); } }
+    .pc-path { position: relative; display: flex; justify-content: center; gap: 10px; padding: 10px 8px 0; }
+    .pc-stop {
+      width: 44px; height: 44px; border-radius: 50%; padding: 5px;
+      background: radial-gradient(circle at 35% 28%, #fff, #e3efe0 60%, #b9cfb2);
+      box-shadow: 0 4px 6px rgba(0,0,0,0.22), inset 0 -3px 5px rgba(0,0,0,0.12);
+    }
+    .pc-stop svg { width: 100%; height: 100%; filter: grayscale(1) opacity(0.35); }
+    .pc-stop.done svg { filter: none; }
+    .pc-stop.now { outline: 4px solid #ff9800; }
+    .pc-stop.now svg { filter: none; }
+    .pc-actors { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 12px; padding: 6px 14px 0; min-height: 190px; }
+    .pc-scene .mascot-figure-box { width: 160px; height: 184px; min-height: 0; margin: 0; }
+    .pc-scene .mascot-svg { width: 158px; height: 181px; max-height: none; filter: drop-shadow(0 8px 6px rgba(40,40,10,0.28)); }
+    .pc-scene .mascot-box.state-happy .mascot-svg { animation-name: successBearJump; }
+    .pc-speech { flex: 0 1 330px; align-self: center; }
+    .pc-scene .teacher-speech-bubble { margin: 0; box-shadow: 0 6px 12px rgba(0,0,0,0.16); }
+    .pc-rabbit { width: 122px; height: 176px; flex: none; filter: drop-shadow(0 8px 6px rgba(40,40,10,0.28)); }
+    .pc-ground { position: relative; padding: 26px 18px 24px; min-height: 190px; }
+    .pc-blanket {
+      position: absolute; left: 5%; right: 5%; top: 8px; bottom: 22px;
+      transform: perspective(700px) rotateX(24deg);
+      border-radius: 14px;
+      background:
+        linear-gradient(160deg, rgba(255,255,255,0.35), rgba(120,0,0,0.12)),
+        conic-gradient(#e85b5b 25%, #fff4ec 0 50%, #e85b5b 0 75%, #fff4ec 0) 0 0 / 56px 56px;
+      box-shadow: 0 9px 0 #a93434, 0 22px 20px rgba(20,50,10,0.38);
+    }
+    .pc-stage { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 22px; }
+    .pc-plate {
+      border: 0; cursor: pointer; padding: 14px 16px 18px; border-radius: 48px; min-width: 150px; max-width: 270px;
+      background: radial-gradient(ellipse at 50% 35%, #ffffff 0 52%, #dfe9f2 72%, #b7c9d8 100%);
+      box-shadow: 0 7px 0 #93a9ba, 0 16px 16px rgba(30,20,10,0.32), inset 0 3px 6px #fff;
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 2px;
+      animation: highFiveInvite 1.3s ease-in-out infinite;
+    }
+    .pc-plate:active { transform: translateY(5px); box-shadow: 0 2px 0 #93a9ba, 0 6px 8px rgba(30,20,10,0.3); }
+    .pc-plate:disabled { animation: none; opacity: 0.55; cursor: default; }
+    .pc-basket {
+      display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-end; gap: 2px;
+      flex: 1 1 100%; max-width: 480px; min-height: 104px; padding: 16px 18px 26px; border-radius: 22px 22px 46px 46px;
+      background:
+        linear-gradient(rgba(70,35,5,0.45), rgba(70,35,5,0) 38%),
+        repeating-linear-gradient(90deg, rgba(90,48,12,0.32) 0 3px, transparent 3px 22px),
+        repeating-linear-gradient(0deg, #d99a4e 0 9px, #b9742c 9px 12px, #e6b06a 12px 21px, #a96622 21px 24px);
+      border: 7px solid #a5641f; border-top-color: #dda35a; border-bottom-color: #7a4512;
+      box-shadow: 0 14px 18px rgba(30,20,5,0.4), inset 0 10px 16px rgba(60,30,5,0.45);
+    }
+    .pc-spread { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 560px; }
+    .pc-item {
+      position: relative; border: 0; background: none; padding: 0; width: 56px; height: 56px; cursor: pointer;
+      filter: drop-shadow(0 5px 3px rgba(40,20,0,0.38)); transition: transform 0.18s ease;
+      font-size: 1rem;
+    }
+    .pc-item svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+    .pc-plate .pc-item { width: 42px; height: 42px; }
+    .pc-item.pop { animation: pcPop 0.45s cubic-bezier(0.3, 1.6, 0.6, 1) backwards; }
+    @keyframes pcPop { from { transform: translateY(-60px) scale(0.5); opacity: 0; } }
+    .pc-item.eaten { filter: grayscale(1); opacity: 0.2; cursor: default; }
+    .pc-fly { position: fixed; z-index: 90; pointer-events: none; margin: 0; }
+    .pc-formula {
+      display: flex; align-items: center; justify-content: center; gap: 16px; margin: 6px 0 10px;
+      font-size: 2.5rem; font-weight: 900; color: #552f0e;
+    }
+    .pc-ask { text-align: center; font-size: 1.45rem; font-weight: bold; color: #5c3513; margin-bottom: 12px; min-height: 2.6em; line-height: 1.8; }
+    .pc-next {
+      border: 0; border-radius: 26px; padding: 14px 40px; font-size: 1.6rem; font-weight: 900; color: #fff; cursor: pointer;
+      background: linear-gradient(#ffb547, #f57c00); box-shadow: 0 7px 0 #b65400, 0 14px 16px rgba(120,60,0,0.3), inset 0 3px 4px rgba(255,255,255,0.55);
+    }
+    .pc-next:active { transform: translateY(5px); box-shadow: 0 2px 0 #b65400; }
+    #picnicChoices .choice-btn { box-shadow: 0 7px 0 #9db797, 0 14px 14px rgba(40,65,35,0.22), inset 0 3px 5px #fff; }
+    #picnicChoices .choice-btn:active { transform: translateY(5px); box-shadow: 0 2px 0 #9db797; }
+
+    /* 手機、直拿平板：先看到小熊和題目，其他功能收進「更多」 */
+    .header-more-btn { display: none; }
+    @media (max-width: 900px) {
+      header { margin-bottom: 8px; }
+      header .subtitle { display: none; }
+      header h1 { font-size: 1.35rem; margin: 0 0 4px; line-height: 1.6; }
+      .header-action-row { margin-top: 0; gap: 8px; }
+      .header-more-btn { display: inline-flex; position: relative; background: #546e7a; }
+      header:not(.menu-open) .header-action-row > :not(.reward-capsule-btn):not(.child-avatar-btn):not(.header-more-btn) { display: none; }
+      header:not(.menu-open):has(#checkinBadge:not([style*="none"])) .header-more-btn::after {
+        content: ""; position: absolute; top: -3px; right: -3px; width: 14px; height: 14px; border-radius: 50%; background: #e53935; border: 2px solid #fff;
+      }
+      .nav-tabs {
+        flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; width: 100%; gap: 8px;
+        margin-bottom: 8px; padding: 2px 4px 8px; -webkit-overflow-scrolling: touch;
+      }
+      .tab-btn { flex: none; padding: 6px 14px; font-size: 1.1rem; }
+    }
+    @media (max-width: 640px) {
+      .teacher-bear-station { grid-template-areas: "bear bubble" !important; padding: 6px 10px; }
+      .teacher-badge, .teacher-bear-station > div:last-child { display: none; }   /* 換衣服在「更多」裡 */
+      .teacher-bear-station .mascot-figure-box { width: 78px; height: 92px; }
+      .teacher-bear-station .mascot-svg { width: 76px; height: 90px; }
+      .teacher-speech-bubble { font-size: 1.02rem; line-height: 1.95; padding: 6px 10px; min-height: 0; }
+      .classroom-work-area { gap: 8px; }
+      header h1 { display: none; }   /* 手機先看到小熊和題目 */
+      .reward-capsule-btn { font-size: 1rem; padding: 5px 12px; gap: 5px; }
+      .header-more-btn { font-size: 1rem; padding: 7px 12px; }
+      .header-action-row { flex-wrap: nowrap; }
+      header.menu-open .header-action-row { flex-wrap: wrap; }
+      .main-stage { padding: 8px 8px 14px; border-width: 5px; }
+      .difficulty-bar { gap: 6px; margin: 2px 0 6px; flex-wrap: nowrap; }
+      .difficulty-bar .diff-label, .diff-note { display: none; }
+      .diff-btn { font-size: 0.98rem; padding: 5px 12px; }
+      .instruction-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px 10px; font-size: 1.2rem; min-height: 0; margin-bottom: 10px; }
+      .instruction-bar #instructionText { grid-column: 1 / -1; grid-row: 1; }
+      .instruction-bar .action-btn { font-size: 0.8rem; padding: 5px 4px; min-width: 0; margin: 0; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+      .instruction-bar .action-btn .zy-unit { margin: 0; }
+      .pc-stage.poured .pc-plate { display: none; }   /* 都放進籃子了，空盤子收起來 */
+      .pc-next { font-size: 1.3rem; padding: 12px 24px; }
+      .pc-scene { border-width: 3px; border-radius: 20px; }
+      .pc-stop { width: 34px; height: 34px; padding: 4px; }
+      .pc-actors { min-height: 0; gap: 4px; padding: 4px 6px 0; }
+      .pc-scene .mascot-figure-box { width: 98px; height: 114px; }
+      .pc-scene .mascot-svg { width: 96px; height: 111px; }
+      .pc-rabbit { width: 70px; height: 101px; }
+      .pc-ground { padding: 16px 8px 18px; min-height: 140px; }
+      .pc-blanket { left: 2%; right: 2%; }
+      .pc-stage { gap: 10px; }
+      .pc-plate { min-width: 0; flex: 1 1 40%; max-width: 165px; padding: 10px 8px 14px; border-radius: 34px; }
+      .pc-plate .pc-item { width: 34px; height: 34px; }
+      .pc-item { width: 46px; height: 46px; }
+      .pc-basket .pc-item { width: 40px; height: 40px; }
+      .pc-basket { min-height: 84px; padding: 10px 10px 18px; }
+      .pc-formula { font-size: 2rem; gap: 10px; }
+      .pc-ask { font-size: 1.2rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pc-cloud, .pc-plate, .pc-item.pop { animation: none; }
+    }
   </style>
 </head>
 <body>
   <canvas id="confettiCanvas"></canvas>
+  <!-- 🧺 小熊野餐的立體圖案（SVG 漸層）；不可以 display:none，不然漸層會失效 -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <radialGradient id="gRed" cx="35%" cy="25%" r="80%"><stop offset="0" stop-color="#ff9a8f"/><stop offset=".4" stop-color="#ee3a3a"/><stop offset="1" stop-color="#96101f"/></radialGradient>
+      <radialGradient id="gApple" cx="34%" cy="26%" r="80%"><stop offset="0" stop-color="#ffb199"/><stop offset=".38" stop-color="#e53022"/><stop offset="1" stop-color="#7d0d12"/></radialGradient>
+      <linearGradient id="gLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a5e36a"/><stop offset="1" stop-color="#2f7d2b"/></linearGradient>
+      <radialGradient id="gCookie" cx="36%" cy="28%" r="78%"><stop offset="0" stop-color="#ffdf9e"/><stop offset=".55" stop-color="#dc9a48"/><stop offset="1" stop-color="#94561a"/></radialGradient>
+      <radialGradient id="gChip" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#a86b3f"/><stop offset="1" stop-color="#3a1a08"/></radialGradient>
+      <linearGradient id="gBread" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d2"/><stop offset="1" stop-color="#e2b46d"/></linearGradient>
+      <linearGradient id="gCrust" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d99548"/><stop offset="1" stop-color="#96591c"/></linearGradient>
+      <radialGradient id="gCream" cx="36%" cy="24%" r="85%"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#ffc1da"/><stop offset="1" stop-color="#d9658f"/></radialGradient>
+      <linearGradient id="gCup" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3f8fd6"/><stop offset=".35" stop-color="#a9dcff"/><stop offset="1" stop-color="#2a65a8"/></linearGradient>
+      <radialGradient id="gFur" cx="36%" cy="24%" r="82%"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#eeeaf2"/><stop offset="1" stop-color="#b3a9c4"/></radialGradient>
+      <radialGradient id="gSun" cx="38%" cy="32%" r="72%"><stop offset="0" stop-color="#fffbd6"/><stop offset=".6" stop-color="#ffd34d"/><stop offset="1" stop-color="#f7a11a"/></radialGradient>
+      <radialGradient id="gCloud" cx="40%" cy="20%" r="85%"><stop offset="0" stop-color="#fff"/><stop offset=".65" stop-color="#f3faff"/><stop offset="1" stop-color="#b5d6ea"/></radialGradient>
+      <radialGradient id="gTree" cx="34%" cy="24%" r="80%"><stop offset="0" stop-color="#c3f08a"/><stop offset=".5" stop-color="#5fb04a"/><stop offset="1" stop-color="#235f2a"/></radialGradient>
+      <linearGradient id="gHill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8e88a"/><stop offset="1" stop-color="#6fb54a"/></linearGradient>
+      <linearGradient id="gTrunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b98050"/><stop offset="1" stop-color="#5f3716"/></linearGradient>
+    </defs>
+    <symbol id="food-strawberry" viewBox="0 0 64 64">
+      <path d="M32 60C18 54 7 36 10 24c3-9 14-10 22-6 8-4 19-3 22 6 3 12-8 30-22 36Z" fill="url(#gRed)"/>
+      <g fill="#ffe08a"><ellipse cx="22" cy="30" rx="1.6" ry="2.4"/><ellipse cx="33" cy="28" rx="1.6" ry="2.4"/><ellipse cx="44" cy="31" rx="1.6" ry="2.4"/><ellipse cx="27" cy="40" rx="1.6" ry="2.4"/><ellipse cx="38" cy="41" rx="1.6" ry="2.4"/><ellipse cx="32" cy="51" rx="1.6" ry="2.4"/></g>
+      <path d="M32 18c-8 7-15 5-19 2 5-2 8-5 11-8-1-4 3-7 8-7s9 3 8 7c3 3 6 6 11 8-4 3-11 5-19-2Z" fill="url(#gLeaf)"/>
+      <ellipse cx="19" cy="27" rx="4" ry="6.5" fill="#fff" opacity=".5" transform="rotate(20 19 27)"/>
+    </symbol>
+    <symbol id="food-cookie" viewBox="0 0 64 64">
+      <ellipse cx="32" cy="36" rx="27" ry="25" fill="#8a4f18"/><ellipse cx="32" cy="31" rx="27" ry="25" fill="url(#gCookie)"/>
+      <g fill="url(#gChip)"><circle cx="21" cy="24" r="4.6"/><circle cx="38" cy="19" r="3.8"/><circle cx="45" cy="33" r="4.8"/><circle cx="29" cy="37" r="4.4"/><circle cx="18" cy="41" r="3.6"/><circle cx="38" cy="47" r="3.8"/></g>
+      <ellipse cx="22" cy="14" rx="9" ry="3.6" fill="#fff" opacity=".45" transform="rotate(-24 22 14)"/>
+    </symbol>
+    <symbol id="food-apple" viewBox="0 0 64 64">
+      <path d="M32 18c-5-5-22-5-24 12-1 15 11 30 18 30 3 0 4-1 6-1s3 1 6 1c7 0 19-15 18-30-2-17-19-17-24-12Z" fill="url(#gApple)"/>
+      <ellipse cx="32" cy="18.5" rx="7" ry="2.8" fill="#5c0a0d" opacity=".55"/>
+      <path d="M31 19c0-6 1-10 5-14l3 2c-4 4-5 7-5 12Z" fill="url(#gTrunk)"/><path d="M37 13c4-8 13-8 18-6-3 7-11 11-18 6Z" fill="url(#gLeaf)"/>
+      <ellipse cx="18" cy="29" rx="5" ry="8" fill="#fff" opacity=".55" transform="rotate(18 18 29)"/>
+    </symbol>
+    <symbol id="food-sandwich" viewBox="0 0 64 64">
+      <path d="M4 46 32 34l28 12v8L32 60 4 54Z" fill="url(#gCrust)"/><path d="M4 46 32 34l28 12-28 7Z" fill="url(#gBread)"/>
+      <path d="M3 42c5 5 8 0 12 4 4 4 8 0 12 4 3 3 7 3 10 0 4-4 8 0 12-4 4-4 7 1 12-4L32 29Z" fill="url(#gLeaf)"/>
+      <path d="m6 38 26-11 26 11-26 9Z" fill="#ffd23f"/><path d="m6 38 26 9 26-9v3l-26 9-26-9Z" fill="#e09a10"/>
+      <path d="m8 35 24 8 24-8v3l-24 8-24-8Z" fill="#e0493c"/>
+      <path d="M4 26v8l28 9 28-9v-8Z" fill="url(#gCrust)"/><path d="M4 26 32 8l28 18-28 9Z" fill="url(#gBread)"/>
+      <path d="M12 25 31 13" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+    </symbol>
+    <symbol id="food-cupcake" viewBox="0 0 64 64">
+      <path d="M13 36h38l-6 24H19Z" fill="url(#gCup)"/><path d="M21 37l3 22M29 37l1 22M36 37l-1 22M44 37l-4 22" stroke="#1f5590" stroke-width="1.3" opacity=".5"/>
+      <ellipse cx="32" cy="35" rx="24" ry="9" fill="url(#gCream)"/><ellipse cx="32" cy="26" rx="18" ry="8.5" fill="url(#gCream)"/><ellipse cx="32" cy="17.5" rx="11.5" ry="7" fill="url(#gCream)"/>
+      <circle cx="32" cy="9" r="6" fill="url(#gRed)"/><ellipse cx="30" cy="7" rx="1.9" ry="1.4" fill="#fff" opacity=".8"/>
+    </symbol>
+    <symbol id="picnic-rabbit" viewBox="0 0 100 144">
+      <ellipse cx="50" cy="138" rx="33" ry="5" fill="#2c4a1c" opacity=".3"/>
+      <ellipse cx="36" cy="24" rx="9" ry="25" fill="url(#gFur)" transform="rotate(-9 36 24)"/><ellipse cx="36" cy="26" rx="4.6" ry="18" fill="#ffb3c4" transform="rotate(-9 36 26)"/>
+      <ellipse cx="64" cy="24" rx="9" ry="25" fill="url(#gFur)" transform="rotate(9 64 24)"/><ellipse cx="64" cy="26" rx="4.6" ry="18" fill="#ffb3c4" transform="rotate(9 64 26)"/>
+      <ellipse cx="33" cy="130" rx="15" ry="8.5" fill="url(#gFur)"/><ellipse cx="67" cy="130" rx="15" ry="8.5" fill="url(#gFur)"/>
+      <ellipse cx="50" cy="105" rx="28" ry="29" fill="url(#gFur)"/><path d="M26 94q24 14 48 0l3 20q-27 13-54 0Z" fill="url(#gCup)"/>
+      <ellipse cx="24" cy="102" rx="8" ry="14" fill="url(#gFur)" transform="rotate(24 24 102)"/><ellipse cx="76" cy="102" rx="8" ry="14" fill="url(#gFur)" transform="rotate(-24 76 102)"/>
+      <ellipse cx="50" cy="63" rx="31" ry="27" fill="url(#gFur)"/>
+      <ellipse cx="29" cy="71" rx="6" ry="4" fill="#ff9db3" opacity=".7"/><ellipse cx="71" cy="71" rx="6" ry="4" fill="#ff9db3" opacity=".7"/>
+      <circle cx="38" cy="60" r="4.4" fill="#3b2430"/><circle cx="39.6" cy="58.2" r="1.5" fill="#fff"/><circle cx="62" cy="60" r="4.4" fill="#3b2430"/><circle cx="63.6" cy="58.2" r="1.5" fill="#fff"/>
+      <ellipse cx="50" cy="68" rx="3.4" ry="2.5" fill="#f0708f"/><path d="M43 73q3.5 4 7 0 3.5 4 7 0" fill="none" stroke="#7a4256" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="picnic-back" viewBox="0 0 900 230" preserveAspectRatio="xMidYMax slice">
+      <circle cx="770" cy="52" r="58" fill="#fff3a8" opacity=".45"/><circle cx="770" cy="52" r="36" fill="url(#gSun)"/>
+      <g class="pc-cloud"><ellipse cx="170" cy="62" rx="46" ry="22" fill="url(#gCloud)"/><ellipse cx="205" cy="48" rx="36" ry="27" fill="url(#gCloud)"/><ellipse cx="240" cy="64" rx="42" ry="20" fill="url(#gCloud)"/></g>
+      <g class="pc-cloud"><ellipse cx="540" cy="40" rx="34" ry="16" fill="url(#gCloud)"/><ellipse cx="568" cy="30" rx="26" ry="19" fill="url(#gCloud)"/><ellipse cx="594" cy="42" rx="30" ry="14" fill="url(#gCloud)"/></g>
+      <path d="M0 170Q180 90 400 160T900 130V230H0Z" fill="url(#gHill)"/>
+      <rect x="66" y="128" width="16" height="62" rx="6" fill="url(#gTrunk)"/><circle cx="50" cy="118" r="30" fill="url(#gTree)"/><circle cx="96" cy="116" r="30" fill="url(#gTree)"/><circle cx="73" cy="92" r="36" fill="url(#gTree)"/>
+      <rect x="826" y="132" width="16" height="62" rx="6" fill="url(#gTrunk)"/><circle cx="810" cy="122" r="28" fill="url(#gTree)"/><circle cx="856" cy="122" r="30" fill="url(#gTree)"/><circle cx="834" cy="98" r="34" fill="url(#gTree)"/>
+    </symbol>
+  </svg>
+
 
     <header>
     <h1 id="appTitle"></h1>
@@ -2724,6 +2946,7 @@
         <span>貼紙簿</span>
         <span class="album-badge" id="headerStickerBadge">0/12</span>
       </button>
+      <button type="button" class="device-help-btn header-more-btn" id="headerMoreBtn" aria-expanded="false" onclick="toggleHeaderMenu()">☰ 更多</button>
       <button class="device-help-btn" onclick="openWardrobeModal()" title="幫小熊換上可愛衣服" style="background:#e67e22; font-weight:800;">
         🧸 小熊衣帽間
       </button>
@@ -2990,6 +3213,13 @@
     <!-- 10公分全身大玩偶萌熊夥伴 -->
     <div class="mascot-figure-box mascot-box state-idle" id="mascotBox" onclick="Mascot.poke()" title="摸摸小熊老師會跟你說話喔！">
       <svg class="mascot-svg" viewBox="0 0 140 160">
+            <defs>
+              <radialGradient id="bearG" cx="36%" cy="24%" r="80%"><stop offset="0" stop-color="#ffd9a3"/><stop offset=".45" stop-color="#dc9a5c"/><stop offset="1" stop-color="#8d5424"/></radialGradient>
+              <radialGradient id="bearLimbG" cx="36%" cy="26%" r="80%"><stop offset="0" stop-color="#f5c088"/><stop offset=".5" stop-color="#c98850"/><stop offset="1" stop-color="#7c471d"/></radialGradient>
+              <radialGradient id="bearCreamG" cx="40%" cy="26%" r="82%"><stop offset="0" stop-color="#fffdf6"/><stop offset=".6" stop-color="#faebd7"/><stop offset="1" stop-color="#d9b88e"/></radialGradient>
+              <radialGradient id="bearPadG" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#ffe3d3"/><stop offset="1" stop-color="#e39c78"/></radialGradient>
+              <radialGradient id="bearNoseG" cx="36%" cy="24%" r="80%"><stop offset="0" stop-color="#b07a50"/><stop offset=".4" stop-color="#522a08"/><stop offset="1" stop-color="#2a1202"/></radialGradient>
+            </defs>
             <!-- 地面溫暖小陰影 -->
             <ellipse cx="70" cy="154" rx="42" ry="6" fill="#b0c8ac" opacity="0.45"/>
 
@@ -2999,19 +3229,19 @@
             <!-- 圓滾滾小短腿與小腳掌 (帶粉嫩肉墊) -->
             <!-- 左腳 -->
             <g id="footLeft">
-              <ellipse cx="48" cy="144" rx="16" ry="11" fill="#c68a54" stroke="#8a5629" stroke-width="2.5"/>
-              <ellipse cx="48" cy="144" rx="8.5" ry="6" fill="#f7c2a5"/>
-              <circle cx="41" cy="138" r="2.2" fill="#f7c2a5"/>
-              <circle cx="48" cy="136" r="2.2" fill="#f7c2a5"/>
-              <circle cx="55" cy="138" r="2.2" fill="#f7c2a5"/>
+              <ellipse cx="48" cy="144" rx="16" ry="11" fill="url(#bearLimbG)" stroke="#7d4a20" stroke-width="1.2"/>
+              <ellipse cx="48" cy="144" rx="8.5" ry="6" fill="url(#bearPadG)"/>
+              <circle cx="41" cy="138" r="2.2" fill="url(#bearPadG)"/>
+              <circle cx="48" cy="136" r="2.2" fill="url(#bearPadG)"/>
+              <circle cx="55" cy="138" r="2.2" fill="url(#bearPadG)"/>
             </g>
             <!-- 右腳 -->
             <g id="footRight">
-              <ellipse cx="92" cy="144" rx="16" ry="11" fill="#c68a54" stroke="#8a5629" stroke-width="2.5"/>
-              <ellipse cx="92" cy="144" rx="8.5" ry="6" fill="#f7c2a5"/>
-              <circle cx="85" cy="138" r="2.2" fill="#f7c2a5"/>
-              <circle cx="92" cy="136" r="2.2" fill="#f7c2a5"/>
-              <circle cx="99" cy="138" r="2.2" fill="#f7c2a5"/>
+              <ellipse cx="92" cy="144" rx="16" ry="11" fill="url(#bearLimbG)" stroke="#7d4a20" stroke-width="1.2"/>
+              <ellipse cx="92" cy="144" rx="8.5" ry="6" fill="url(#bearPadG)"/>
+              <circle cx="85" cy="138" r="2.2" fill="url(#bearPadG)"/>
+              <circle cx="92" cy="136" r="2.2" fill="url(#bearPadG)"/>
+              <circle cx="99" cy="138" r="2.2" fill="url(#bearPadG)"/>
             </g>
 
             <!-- 2. 小熊腳部服裝插槽 (球鞋、雨靴、芭蕾舞鞋) -->
@@ -3019,10 +3249,10 @@
 
             <!-- 圓滾滾熊身體 -->
             <path d="M 44 76 C 26 100, 24 136, 50 142 C 63 145, 77 145, 90 142 C 116 136, 114 100, 96 76 Z" 
-                  fill="#d99960" stroke="#8a5629" stroke-width="3"/>
+                  fill="url(#bearG)" stroke="#7d4a20" stroke-width="1.2"/>
             
             <!-- 軟萌淺色肚肚 -->
-            <ellipse cx="70" cy="115" rx="23" ry="21" fill="#faebd7"/>
+            <ellipse cx="70" cy="115" rx="23" ry="21" fill="url(#bearCreamG)"/>
 
             <!-- 3. 小熊身體服裝插槽 (吊帶褲、水手服、洋裝、西裝、道服) -->
             <g id="bearBodyCostume"></g>
@@ -3040,24 +3270,24 @@
             <!-- 手臂與手爪 - 待機姿態 (小手手抱肚肚) -->
             <g id="armsIdle">
               <path d="M 38 86 C 24 96, 34 118, 54 112 C 58 110, 56 98, 46 92 Z" 
-                    fill="#c68a54" stroke="#8a5629" stroke-width="2.5"/>
-              <ellipse cx="51" cy="110" rx="5.5" ry="4.5" fill="#f7c2a5"/>
+                    fill="url(#bearLimbG)" stroke="#7d4a20" stroke-width="1.2"/>
+              <ellipse cx="51" cy="110" rx="5.5" ry="4.5" fill="url(#bearPadG)"/>
               
               <path d="M 102 86 C 116 96, 106 118, 86 112 C 82 110, 84 98, 94 92 Z" 
-                    fill="#c68a54" stroke="#8a5629" stroke-width="2.5"/>
-              <ellipse cx="89" cy="110" rx="5.5" ry="4.5" fill="#f7c2a5"/>
+                    fill="url(#bearLimbG)" stroke="#7d4a20" stroke-width="1.2"/>
+              <ellipse cx="89" cy="110" rx="5.5" ry="4.5" fill="url(#bearPadG)"/>
             </g>
 
             <!-- 手臂與手爪 - 答對開心姿態 (雙手高舉萬歲歡呼 🙌) -->
             <g id="armsHappy" style="display:none;">
               <!-- 左手上舉 -->
               <path d="M 38 82 C 18 64, 16 38, 32 35 C 42 33, 46 56, 46 78 Z" 
-                    fill="#c68a54" stroke="#8a5629" stroke-width="2.5"/>
-              <ellipse cx="28" cy="38" rx="6.5" ry="5.5" fill="#f7c2a5"/>
+                    fill="url(#bearLimbG)" stroke="#7d4a20" stroke-width="1.2"/>
+              <ellipse cx="28" cy="38" rx="6.5" ry="5.5" fill="url(#bearPadG)"/>
               <!-- 右手上舉 -->
               <path d="M 102 82 C 122 64, 124 38, 108 35 C 98 33, 94 56, 94 78 Z" 
-                    fill="#c68a54" stroke="#8a5629" stroke-width="2.5"/>
-              <ellipse cx="112" cy="38" rx="6.5" ry="5.5" fill="#f7c2a5"/>
+                    fill="url(#bearLimbG)" stroke="#7d4a20" stroke-width="1.2"/>
+              <ellipse cx="112" cy="38" rx="6.5" ry="5.5" fill="url(#bearPadG)"/>
               
               <!-- 閃亮亮小星星 -->
               <path d="M 12 24 L 16 16 L 20 24 L 28 28 L 20 32 L 16 40 L 12 32 L 4 28 Z" fill="#ffd700"/>
@@ -3067,32 +3297,35 @@
             <!-- 手臂與手爪 - 答錯難過姿態 (小手揉眼擦眼淚) -->
             <g id="armsSad" style="display:none;">
               <path d="M 38 86 C 28 82, 38 58, 54 58 C 60 58, 58 70, 46 84 Z" 
-                    fill="#c68a54" stroke="#8a5629" stroke-width="2.5"/>
-              <circle cx="52" cy="58" r="5" fill="#f7c2a5"/>
+                    fill="url(#bearLimbG)" stroke="#7d4a20" stroke-width="1.2"/>
+              <circle cx="52" cy="58" r="5" fill="url(#bearPadG)"/>
               
               <path d="M 102 86 C 112 82, 102 58, 86 58 C 80 58, 82 70, 94 84 Z" 
-                    fill="#c68a54" stroke="#8a5629" stroke-width="2.5"/>
-              <circle cx="88" cy="58" r="5" fill="#f7c2a5"/>
+                    fill="url(#bearLimbG)" stroke="#7d4a20" stroke-width="1.2"/>
+              <circle cx="88" cy="58" r="5" fill="url(#bearPadG)"/>
             </g>
 
             <!-- 熊耳朵 -->
             <!-- 左耳 -->
-            <circle cx="42" cy="28" r="15" fill="#c68a54" stroke="#8a5629" stroke-width="2.5"/>
-            <circle cx="42" cy="28" r="8.5" fill="#f7c2a5"/>
+            <circle cx="42" cy="28" r="15" fill="url(#bearLimbG)" stroke="#7d4a20" stroke-width="1.2"/>
+            <circle cx="42" cy="28" r="8.5" fill="url(#bearPadG)"/>
             <!-- 右耳 -->
-            <circle cx="98" cy="28" r="15" fill="#c68a54" stroke="#8a5629" stroke-width="2.5"/>
-            <circle cx="98" cy="28" r="8.5" fill="#f7c2a5"/>
+            <circle cx="98" cy="28" r="15" fill="url(#bearLimbG)" stroke="#7d4a20" stroke-width="1.2"/>
+            <circle cx="98" cy="28" r="8.5" fill="url(#bearPadG)"/>
 
             <!-- 熊頭部 -->
-            <ellipse cx="70" cy="53" rx="35" ry="30" fill="#d99960" stroke="#8a5629" stroke-width="3"/>
+            <ellipse cx="70" cy="53" rx="35" ry="30" fill="url(#bearG)" stroke="#7d4a20" stroke-width="1.2"/>
+
+            <!-- 額頭高光（立體感） -->
+            <ellipse cx="55" cy="34" rx="11" ry="5.5" fill="#ffffff" opacity="0.35" transform="rotate(-20 55 34)"/>
 
             <!-- 臉頰腮紅 -->
             <ellipse cx="48" cy="62" rx="7.5" ry="5" fill="#ff9999" opacity="0.6"/>
             <ellipse cx="92" cy="62" rx="7.5" ry="5" fill="#ff9999" opacity="0.6"/>
 
             <!-- 口鼻區 -->
-            <ellipse cx="70" cy="63" rx="16" ry="12" fill="#faebd7"/>
-            <ellipse cx="70" cy="57" rx="6" ry="4" fill="#522a08"/>
+            <ellipse cx="70" cy="63" rx="16" ry="12" fill="url(#bearCreamG)"/>
+            <ellipse cx="70" cy="57" rx="6" ry="4" fill="url(#bearNoseG)"/>
 
             <!-- 表情 - 待機臉 (圓眼微笑) -->
             <g id="faceIdle">
@@ -4604,7 +4837,24 @@
       "列": "ㄌㄧㄝˋ",
       "徹": "ㄔㄜˋ",
       "掌": "ㄓㄤˇ",
-      "啪": "ㄆㄚ"
+      "啪": "ㄆㄚ",
+      "發": "ㄈㄚ",
+      "乾": "ㄍㄢ",
+      "事": "ㄕˋ",
+      "哇": "ㄨㄚ",
+      "往": "ㄨㄤˇ",
+      "忙": "ㄇㄤˊ",
+      "故": "ㄍㄨˋ",
+      "治": "ㄓˋ",
+      "蘋": "ㄆㄧㄥˊ",
+      "說": "ㄕㄨㄛ",
+      "謝": "ㄒㄧㄝˋ",
+      "野": "ㄧㄝˇ",
+      "食": "ㄕˊ",
+      "飽": "ㄅㄠˇ",
+      "餅": "ㄅㄧㄥˇ",
+      "餐": "ㄘㄢ",
+      "餓": "ㄜˋ"
     };
 
     // 詞的讀音（M1d）：比單字優先、長的詞先比對；破音字（家長、轉一圈、一樣重）、輕聲（做得、爸爸、看看…）
@@ -4635,6 +4885,8 @@
       "點數": "ㄉㄧㄢˇ ㄕㄨˇ",
       "慢慢數": "ㄇㄢˋ ㄇㄢˋ ㄕㄨˇ",
       "數一遍": "ㄕㄨˇ ㄧ ㄅㄧㄢˋ",
+      "數一數": "ㄕㄨˇ ㄧ ㄕㄨˇ",
+      "數一次": "ㄕㄨˇ ㄧ ㄘˋ",
       "部分": "ㄅㄨˋ ㄈㄣˋ",
       "模樣": "ㄇㄨˊ ㄧㄤˋ",
       "關係": "ㄍㄨㄢ ˙ㄒㄧ",
@@ -4830,7 +5082,7 @@
     // =========================================================================
     // build：之後只有改到數學樂園出題、作答的 PR 才 +1（跟邏輯遊戲的 build 分開算）
     // 2（M2c）：offMs／activeMs／firstAnswer.off 開始記數字（build 1 一律是 null）
-    const MONTESSORI_LOG_BUILD = 9;   // 天平按「確認」才算作答（8：加減乘除、銀行的錯誤選項改成都在答案附近（7：#48 K1：天平照難度標籤改出題範圍（6：#54 S3：除法自己分珠子（5：#54 S2 念完才出教具、點珠改數第幾顆；4：#54 S1 開題朗讀；3：M3 加了 beadCount／verticalHint 輔助和天平的 actions.steps）
+    const MONTESSORI_LOG_BUILD = 10;   // 小熊野餐（form:'picnic'，記在加法／減法）（9：天平按「確認」才算作答（8：加減乘除、銀行的錯誤選項改成都在答案附近（7：#48 K1：天平照難度標籤改出題範圍（6：#54 S3：除法自己分珠子（5：#54 S2 念完才出教具、點珠改數第幾顆；4：#54 S1 開題朗讀；3：M3 加了 beadCount／verticalHint 輔助和天平的 actions.steps）
     // 分頁 id、紀錄 id 不用 Math.random（不能改變出題用的亂數序列）
     const qlogTab = (() => {
       try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0].toString(36).padStart(6, '0').slice(-6); }
@@ -4842,7 +5094,7 @@
     let qlogWrongSeen = { id: null, values: new Set() };   // 這一筆紀錄已經答錯過的值（鍵盤 Enter／Space 重按同一個錯的選項算 dup）
 
     const QLOG_MODE_MODULE = { 1: 'add', 2: 'sub', 3: 'mul', 4: 'div', 5: 'bank', 6: 'challenge', 7: 'balance' };
-    const QLOG_MODE_CHOICES = { 1: 'addChoices', 2: 'subChoices', 3: 'mulChoices', 4: 'divChoices', 5: 'bankChoices', 6: 'challengeChoices', 7: 'balanceChoices' };
+    const QLOG_MODE_CHOICES = { 1: 'addChoices', 2: 'subChoices', 3: 'mulChoices', 4: 'divChoices', 5: 'bankChoices', 6: 'challengeChoices', 7: 'balanceChoices', 8: 'picnicChoices' };
     const QLOG_CHALLENGE_SUB = { '萬以內加法': 'challenge.add', '萬以內減法': 'challenge.sub', '千位乘法': 'challenge.muldiv', '千位除法': 'challenge.muldiv' };
 
     function bankNumber(d) { return d.th * 1000 + d.hu * 100 + d.te * 10 + d.un; }
@@ -4860,8 +5112,14 @@
     }
 
     // 目前畫面上這一題：module／sub／qk（雜湊前）／difficulty（運算數已經在 qk 和 summary 裡，不另存題目快照）
+    // 這一題算哪個單元：小熊野餐的題目就是加法（1）或減法（2）
+    function questionKind() {
+      if (currentMode !== 8) return currentMode;
+      const s = PICNIC_STORY[Picnic.step];
+      return !s ? 0 : s.op === 'add' ? 1 : 2;
+    }
     function qlogQuestionInfo() {
-      const m = currentMode, module = QLOG_MODE_MODULE[m];
+      const m = questionKind(), module = QLOG_MODE_MODULE[m];
       if (!module) return null;
       if (m === 1) return { module, sub: 'add', qk: `add:${addA}+${addB}`, difficulty: currentDifficulty };
       if (m === 2) return { module, sub: 'sub', qk: `sub:${subTotal}-${subTake}`, difficulty: currentDifficulty };
@@ -4906,9 +5164,10 @@
         v: 1, id: qlogId(qlogTab + ':' + now + ':' + (++qlogRecSeq)), build: MONTESSORI_LOG_BUILD, tab: qlogTab,
         lastWrite: now, childId: activeChildId, game: 'montessori', module: info.module, sub: info.sub,
         difficulty: info.difficulty, source, via: qlogRetryMistakeId ? 'mistakeBook' : null, mistakeId: qlogRetryMistakeId || null,
-        qk: qlogId(info.qk), summary: questionDesc(currentMode),
+        qk: qlogId(info.qk), summary: questionDesc(questionKind()),
         // 7 個題型第一次作答都是 4 選 1；天平第一次作答時才覆寫 p（先按過 +1／−1 → null）；build 8 以前只用 +1／−1 調到平衡的是 form:'stepper'
-        form: null, nOptions, p: nOptions ? 1 / nOptions : null,
+        // 小熊野餐的題目記在加法／減法，用 form:'picnic' 分辨
+        form: currentMode === 8 ? 'picnic' : null, nOptions, p: nOptions ? 1 / nOptions : null,
         speech: speechInfo(),
         soundOn: !!isSoundOn,
         tOpen: now, tShown: now, tClose: null, outcome: null, recovered: false, ev: [], evTruncated: false,
@@ -5598,7 +5857,7 @@
 
     // init* 在建好 DOM 之後呼叫：selectors 是要等念完才出現的容器，anchorSel 是「先聽題目」提示放的位置（放在它前面）
     // revealText（選填）：念完後 .aid-wait 換成的那一句（原始文字，revealAids 才套注音）；不給就用預設的「珠子出來了」
-    function gateAids(selectors, anchorSel, revealText) {
+    function gateAids(selectors, anchorSel, revealText, waitText) {
       const root = document.getElementById('gameContent');   // 限定在出題區：之後彈窗若也用同名 class，提示才不會插到外面、移不掉
       const els = selectors.map(q => root.querySelector(q)).filter(Boolean);
       if (!els.length) return;
@@ -5608,7 +5867,7 @@
       wait.className = 'aid-wait';
       wait.setAttribute('aria-live', 'polite');
       if (revealText) wait.dataset.reveal = revealText;
-      wait.innerHTML = zy('👂 先聽題目，珠子等一下就出來！');
+      wait.innerHTML = zy(waitText || '👂 先聽題目，珠子等一下就出來！');
       anchor.parentNode.insertBefore(wait, anchor);
     }
 
@@ -5707,7 +5966,7 @@
       ['easy', 'normal', 'hard'].forEach(d => {
         const btn = document.getElementById('diffBtn' + d.charAt(0).toUpperCase() + d.slice(1));
         if (btn) {
-          btn.textContent = labels[d];
+          btn.innerHTML = labels[d].replace(/ (\(.*\))$/, ' <span class="diff-note">$1</span>');   // 括號說明在手機上收起來
           if (d === currentDifficulty) btn.classList.add('active');
           else btn.classList.remove('active');
         }
@@ -6080,7 +6339,237 @@
 
     let currentMode = 1;
 
+    // =========================================================================
+    // 8. 🧺 小熊野餐：5 題組成一個故事。題目範圍、錯題本、學習紀錄都跟加法／減法共用，只換情境和操作
+    // =========================================================================
+    const PICNIC_STORY = [
+      { op: 'add', food: 'strawberry', name: '草莓', unit: '顆',
+        text: (a, b) => `要去野餐囉！小熊先拿 ${a} 顆草莓，再拿 ${b} 顆，一共有幾顆？`,
+        hint: '👆 點盤子，把草莓放進籃子！', cheer: '草莓放好了，出發！' },
+      { op: 'sub', food: 'cookie', name: '餅乾', unit: '片', eater: 'bear',
+        text: (a, b) => `走一走，肚子餓了！有 ${a} 片餅乾，小熊要吃 ${b} 片，還剩下幾片？`,
+        hint: '👆 點餅乾，請小熊吃！', cheer: '好好吃！小熊有力氣了！' },
+      { op: 'add', food: 'apple', name: '蘋果', unit: '顆',
+        text: (a, b) => `看到蘋果樹了！左邊有 ${a} 顆蘋果，右邊有 ${b} 顆，一共有幾顆？`,
+        hint: '👆 點盤子，把蘋果放進籃子！', cheer: '哇！好多蘋果！' },
+      { op: 'sub', food: 'sandwich', name: '三明治', unit: '個', eater: 'rabbit',
+        text: (a, b) => `小兔也來了！有 ${a} 個三明治，請小兔吃 ${b} 個，還剩下幾個？`,
+        hint: '👆 點三明治，請小兔吃！', cheer: '小兔說：謝謝你！' },
+      { op: 'add', food: 'cupcake', name: '蛋糕', unit: '個', rabbit: true,
+        text: (a, b) => `小熊有 ${a} 個蛋糕，小兔有 ${b} 個，一共有幾個？`,
+        hint: '👆 點盤子，把蛋糕放在一起！', cheer: '好了，可以開始野餐了！' }
+    ];
+    const Picnic = {
+      step: 0,          // 做到第幾題；切到別的單元再回來會接著玩，換孩子才歸零
+      holders: null,    // 小熊、對話泡泡借走時留在工作站的佔位
+      borrowBear() {
+        if (this.holders) return;
+        document.body.classList.add('picnic-on');
+        this.holders = [['mascotBox', 'pcBear'], ['mascotSpeech', 'pcSpeech']].map(([id, slot]) => {
+          const el = document.getElementById(id), holder = document.createElement('span');
+          el.replaceWith(holder);
+          document.getElementById(slot).appendChild(el);
+          return [holder, el];
+        });
+      },
+      returnBear() {    // 一定要在 #gameContent 被清空之前呼叫（switchMode 開頭）
+        document.body.classList.remove('picnic-on');
+        if (!this.holders) return;
+        this.holders.forEach(([holder, el]) => holder.replaceWith(el));
+        this.holders = null;
+      },
+      icon(food) { return `<svg viewBox="0 0 64 64" aria-hidden="true"><use href="#food-${food}"/></svg>`; },
+      item(food, name) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pc-item';
+        b.setAttribute('aria-label', name);
+        b.innerHTML = this.icon(food);
+        return b;
+      },
+      sceneHtml(withRabbit, stageHtml) {
+        const stops = PICNIC_STORY.map((s, i) =>
+          `<div class="pc-stop ${i < this.step ? 'done' : i === this.step ? 'now' : ''}">${this.icon(s.food)}</div>`).join('');
+        return `
+          <div class="pc-scene">
+            <svg class="pc-back" aria-hidden="true"><use href="#picnic-back"/></svg>
+            <div class="pc-path">${stops}</div>
+            <div class="pc-actors">
+              <div id="pcBear"></div>
+              <div class="pc-speech" id="pcSpeech"></div>
+              ${withRabbit ? '<svg class="pc-rabbit" id="pcRabbit" aria-hidden="true"><use href="#picnic-rabbit"/></svg>' : ''}
+            </div>
+            <div class="pc-ground"><div class="pc-blanket"></div><div class="pc-stage" id="pcStage">${stageHtml}</div></div>
+          </div>`;
+      },
+      init() {
+        if (this.step >= PICNIC_STORY.length) { this.finale(); return; }
+        const s = PICNIC_STORY[this.step], isAdd = s.op === 'add';
+        if (isAdd) pickAddNumbers(); else pickSubNumbers();
+        const a = isAdd ? addA : subTotal, b = isAdd ? addB : subTake, ans = isAdd ? a + b : a - b;
+        setInstruction('🧺 ' + s.text(a, b));
+        document.getElementById('gameContent').innerHTML = this.sceneHtml(s.rabbit || s.eater === 'rabbit', isAdd
+          ? '<button type="button" class="pc-plate" id="pcPlateA"></button><button type="button" class="pc-plate" id="pcPlateB"></button><div class="pc-basket" id="pcBasket" data-count-scope></div>'
+          : '<div class="pc-spread" id="pcSpread" data-count-scope></div>') + `
+          <div class="pc-formula"><span>${a}</span><span>${isAdd ? '➕' : '➖'}</span><span>${b}</span><span>🟰</span><span class="number-card" id="picnicCard" style="width:76px; height:76px; font-size:2.8rem;">❓</span></div>
+          <div class="pc-ask" id="pcAsk" aria-live="polite"></div>
+          <div class="choice-area" id="picnicChoices" style="display:none;"></div>`;
+        this.borrowBear();
+        if (isAdd) this.setupAdd(s, a, b); else this.setupSub(s, a, b);
+        this.setupChoices(s, isAdd, ans);
+        gateAids(['#pcStage'], '#pcAsk', s.hint, '👂 先聽小熊說！');
+        qlogBeginQuestion();
+        onQuestionShown();
+      },
+      // 加法：點盤子，整盤放進籃子；兩盤都放好才出現答案
+      setupAdd(s, a, b) {
+        const basket = document.getElementById('pcBasket');
+        let left = 2;
+        [['pcPlateA', a], ['pcPlateB', b]].forEach(([id, n]) => {
+          const plate = document.getElementById(id);
+          plate.setAttribute('aria-label', `${n} ${s.unit}${s.name}，放進籃子`);
+          for (let i = 0; i < n; i++) {
+            const sp = document.createElement('span');
+            sp.className = 'pc-item';
+            sp.innerHTML = this.icon(s.food);
+            plate.appendChild(sp);
+          }
+          plate.onclick = () => {
+            if (plate.disabled) return;
+            plate.disabled = true;
+            plate.querySelectorAll('.pc-item').forEach(el => { el.style.visibility = 'hidden'; });
+            for (let i = 0; i < n; i++) {
+              const it = this.item(s.food, s.name);
+              it.classList.add('pop');
+              it.style.animationDelay = (i * 0.07) + 's';
+              it.onclick = () => onBeadTouch(it);
+              basket.appendChild(it);
+            }
+            playBeadChime(n);
+            qlogEvent('x', 'pour');
+            if (--left === 0) {
+              document.getElementById('pcStage').classList.add('poured');
+              this.ask('👇 點一點、數一數，一共有幾' + s.unit + '？');
+            }
+          };
+        });
+      },
+      // 減法：點食物請小熊（小兔）吃；吃掉的留下淡淡的影子，看得到原本有幾個
+      setupSub(s, total, take) {
+        const spread = document.getElementById('pcSpread');
+        let eaten = 0;
+        for (let i = 0; i < total; i++) {
+          const it = this.item(s.food, s.name);
+          it.onclick = () => {
+            if (it.classList.contains('eaten')) return;
+            if (eaten >= take) { onBeadTouch(it); return; }   // 吃飽了：再點是數剩下的
+            eaten++;
+            this.feed(it, s.eater);
+            it.classList.add('eaten');
+            playBeadChime(eaten);
+            qlogEvent('x', 'feed');
+            if (eaten === take) this.ask('👇 吃飽了！數一數，還剩下幾' + s.unit + '？');
+          };
+          spread.appendChild(it);
+        }
+      },
+      feed(it, eater) {
+        try {
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          const mouth = document.getElementById(eater === 'rabbit' ? 'pcRabbit' : 'pcBear');
+          const from = it.getBoundingClientRect(), to = mouth.getBoundingClientRect();
+          const fly = it.cloneNode(true);
+          fly.className = 'pc-item pc-fly';
+          Object.assign(fly.style, { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px' });
+          document.body.appendChild(fly);
+          const dx = to.left + to.width / 2 - from.left - from.width / 2, dy = to.top + to.height * 0.42 - from.top - from.height / 2;
+          const an = fly.animate([
+            { transform: 'translate(0,0) scale(1)' },
+            { transform: `translate(${dx * 0.5}px,${dy * 0.5 - 50}px) scale(1.25) rotate(160deg)`, offset: 0.5 },
+            { transform: `translate(${dx}px,${dy}px) scale(0.3) rotate(320deg)` }
+          ], { duration: 520, easing: 'ease-in' });
+          an.onfinish = an.oncancel = () => fly.remove();
+          mouth.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.09,0.93)' }, { transform: 'scale(0.96,1.05)' }, { transform: 'scale(1)' }], { duration: 380, delay: 480 });
+        } catch (e) {}
+      },
+      ask(text) {
+        document.getElementById('pcAsk').innerHTML = zy(text);
+        document.querySelectorAll('#gameContent .aid-wait').forEach(el => el.remove());
+        const box = document.getElementById('picnicChoices');
+        box.style.display = '';
+        try { box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+      },
+      setupChoices(s, isAdd, ans) {
+        const box = document.getElementById('picnicChoices'), kind = isAdd ? 1 : 2;
+        generateOptions(ans, 1, isAdd ? 21 : 15).forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = 'choice-btn';
+          btn.textContent = opt;
+          btn.onclick = () => {
+            if (opt === ans) {
+              lockChoiceButtons(box);
+              AnalyticsBook.recordAnswer(kind, true);
+              qlogAnswer(true, opt);
+              Sound.correct();
+              const card = document.getElementById('picnicCard');
+              card.textContent = ans;
+              card.style.color = '#2e7d32';
+              scheduleSuccess(() => this.cheer(s), 250);
+            } else {
+              AnalyticsBook.recordAnswer(kind, false);
+              qlogAnswer(false, opt);
+              MistakeBook.record(kind, isAdd ? "➕ 基礎加法" : "➖ 基礎減法", questionDesc(kind), opt, ans);
+              Sound.wrong();
+              Mascot.setSad("沒關係，再點一點、數一數！");
+              btn.style.opacity = "0.25";
+              btn.style.pointerEvents = "none";
+            }
+          };
+          box.appendChild(btn);
+        });
+      },
+      // 答對：不跳視窗，故事直接往前走（星星、貼紙照給）
+      cheer(s) {
+        const sticker = addStarAndCheckReward();
+        this.step++;
+        successPending = false;
+        document.querySelectorAll('.pc-stop').forEach((el, i) => { el.className = 'pc-stop' + (i < this.step ? ' done' : ''); });
+        if (sticker) Sound.fanfare(); else Sound.cheer();
+        Mascot.setHappy(s.cheer);
+        document.getElementById('pcAsk').innerHTML = zy('⭐ 獲得 1 顆星星！') + (sticker ? '<br>' + zy(`🎉 獲得全新貼紙！${sticker.icon} ${sticker.name}`) : '');
+        const box = document.getElementById('picnicChoices');
+        box.innerHTML = `<button type="button" class="pc-next" id="pcNext">${zy(this.step < PICNIC_STORY.length ? '往前走' : '開始野餐')} ➔</button>`;
+        document.getElementById('pcNext').onclick = () => switchMode(8);
+      },
+      finale() {
+        this.step = PICNIC_STORY.length;
+        setInstruction('🎉 野餐開始了！謝謝你幫忙，大家一起吃吧！');
+        document.getElementById('gameContent').innerHTML = this.sceneHtml(true, '<div class="pc-spread" id="pcSpread"></div>') +
+          `<div class="choice-area"><button type="button" class="pc-next" id="pcAgain">🧺 ${zy('再玩一次')}</button></div>`;
+        this.borrowBear();
+        const spread = document.getElementById('pcSpread');
+        PICNIC_STORY.concat(PICNIC_STORY).forEach((s, i) => {   // 最後一起吃：愛點哪個都可以，輪流給小熊、小兔
+          const it = this.item(s.food, s.name);
+          it.classList.add('pop');
+          it.style.animationDelay = (i * 0.08) + 's';
+          it.onclick = () => {
+            if (it.classList.contains('eaten')) return;
+            this.feed(it, i % 2 ? 'rabbit' : 'bear');
+            it.classList.add('eaten');
+            playBeadChime(i + 1);
+          };
+          spread.appendChild(it);
+        });
+        document.getElementById('pcAgain').onclick = () => switchMode(8);
+        this.step = 0;   // 下次進來從頭開始
+        Confetti.burst();
+        Mascot.setHappy('太棒了！野餐好開心！');
+        onQuestionShown();
+      }
+    };
+
     const modes = [
+      { id: 8, icon: "🧺", title: "小熊野餐" },
       { id: 1, icon: "➕", title: "加法：合起來" },
       { id: 2, icon: "➖", title: "減法：拿拿走" },
       { id: 3, icon: "✖️", title: "乘法：排排站" },
@@ -6089,6 +6578,17 @@
       { id: 6, icon: "🏆", title: "挑戰：純題目關卡" },
       { id: 7, icon: "⚖️", title: "天平：等號與平衡" }
     ];
+
+    // 手機、直拿平板：頂端只留星星，其他功能收在「更多」
+    function toggleHeaderMenu(open) {
+      const h = document.querySelector('header');
+      const on = h.classList.toggle('menu-open', open);
+      document.getElementById('headerMoreBtn').setAttribute('aria-expanded', String(on));
+    }
+    document.querySelector('.header-action-row').addEventListener('click', e => {
+      const b = e.target.closest('button, a');
+      if (b && b.id !== 'headerMoreBtn') toggleHeaderMenu(false);
+    });
 
     function renderNavigation() {
       document.getElementById('appTitle').innerHTML = zy("蒙特梭利數學樂園");
@@ -6105,9 +6605,13 @@
         const btn = document.createElement('button');
         btn.className = `tab-btn ${m.id === currentMode ? 'active' : ''}`;
         btn.innerHTML = `${m.icon} <span>${zy(m.title)}</span>`;
+        btn.dataset.mode = m.id;
         btn.onclick = () => switchMode(m.id);
         navContainer.appendChild(btn);
       });
+      // 手機上單元列是左右捲動的：讓目前的單元看得到
+      const on = navContainer.querySelector('.tab-btn.active');
+      if (on && navContainer.scrollWidth > navContainer.clientWidth) navContainer.scrollLeft = on.offsetLeft - navContainer.offsetLeft - 40;
     }
 
     
@@ -6162,6 +6666,7 @@
     function switchMode(modeId) {
       // 啟動時的「誰要玩？」還沒選好：一律不出題（安全做法：不清旗標，只有 pickChild 選好孩子才會清掉 awaitingPick 再出題）
       if (awaitingPick) return;
+      Picnic.returnBear();   // 要在出題區清空之前
       currentMode = modeId;
       renderNavigation();
       closeModal();
@@ -6179,7 +6684,8 @@
         4: `<strong>💡 ${zy("蒙特梭利除法提示")}：</strong><br>${zy("除法在蒙特梭利教學裡是「公平分享給小動物」。把一籃珠子平分給小動物盤子，每個人拿到一樣多，孩子能親身體驗除法平分的快樂！")}`,
         5: `<strong>💡 ${zy("蒙特梭利金色串珠大銀行")}：</strong><br>${zy("專為大班升小一設計的四位數大挑戰！幼兒看見千位積木、百位方塊、十位珠棒與個位珠珠，千百十個排排站，親自體驗萬以內加減法！")}`,
         6: `<strong>💡 ${zy("純題目心算大挑戰")}：</strong><br>${zy("脫離實體教具的抽象化運算！加減法從個位到千位全覆蓋，乘除法包含千位除個位，引導孩子運用數位位值與心算技巧，邁向小學高年級數學高手！")}`,
-        7: `<strong>💡 ${zy("蒙特梭利數字天平提示")}：</strong><br>${zy("等號不是算答案，而是天平兩邊一樣重！藉由看著天平傾斜與水平，孩子親手放上珠子使天平平衡，自然建立未知數與代數直觀！")}`
+        7: `<strong>💡 ${zy("蒙特梭利數字天平提示")}：</strong><br>${zy("等號不是算答案，而是天平兩邊一樣重！藉由看著天平傾斜與水平，孩子親手放上珠子使天平平衡，自然建立未知數與代數直觀！")}`,
+        8: `<strong>💡 ${zy("小熊野餐提示")}：</strong><br>${zy("加法和減法放進故事裡：先動手拿一拿、吃一吃，再數一數。答錯沒關係，請孩子點著食物再數一次。")}`
       };
       document.getElementById('pedagogyTip').innerHTML = tips[modeId];
 
@@ -6190,6 +6696,7 @@
       else if (modeId === 5) initBankGame();
       else if (modeId === 6) initChallengeMode();
       else if (modeId === 7) initBalanceScale();
+      else if (modeId === 8) Picnic.init();
     }
 
     function resetCurrentGame() {
@@ -7784,7 +8291,8 @@
     // 1. ➕ 加法模組：兩根串珠合起來
     // =========================================================================
     let addA = 3, addB = 4;
-    function initAddition() {
+    // 加法的兩個數（加法單元、小熊野餐共用）；回傳是不是進位題
+    function pickAddNumbers() {
       let isCarry = false;
       if (currentDifficulty === 'easy') {
         addA = Math.floor(Math.random() * 3) + 1; // 1~3
@@ -7800,6 +8308,11 @@
         addA = Math.floor(Math.random() * 5) + 2; // 2~6
         addB = Math.floor(Math.random() * (9 - addA)) + 1; // 和 <= 9
       }
+      return isCarry;
+    }
+
+    function initAddition() {
+      const isCarry = pickAddNumbers();
       const sum = addA + addB;
       if (isCarry) {
         setInstruction(
@@ -7870,7 +8383,8 @@
     // 2. ➖ 減法模組：串珠拿拿走
     // =========================================================================
     let subTotal = 7, subTake = 3;
-    function initSubtraction() {
+    // 減法的兩個數（減法單元、小熊野餐共用）；回傳是不是退位題
+    function pickSubNumbers() {
       let isBorrow = false;
       if (currentDifficulty === 'easy') {
         subTotal = Math.floor(Math.random() * 3) + 3; // 3~5
@@ -7888,6 +8402,11 @@
         subTotal = Math.floor(Math.random() * 6) + 4; // 4~9
         subTake = Math.floor(Math.random() * (subTotal - 2)) + 1;
       }
+      return isBorrow;
+    }
+
+    function initSubtraction() {
+      const isBorrow = pickSubNumbers();
       const remain = subTotal - subTake;
 
       if (isBorrow) {
@@ -8482,6 +9001,7 @@
     // 記憶體裡的進度全部重設成預設值：loadRewardData／loadDifficulty 只在 key 存在時才賦值，
     // 不重設的話，換到沒有資料的孩子會沿用上一位的難度和貼紙，下一次存檔還會寫進新孩子的 key
     function resetChildMemory() {
+      Picnic.step = 0;
       userStars = 0;
       unlockedStickerIds = [];
       currentDifficulty = 'normal';
