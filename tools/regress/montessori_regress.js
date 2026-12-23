@@ -405,10 +405,18 @@ async function run(x, reload) {
     const q = await x.page.evaluate(() => {
       /* eslint-disable no-undef */
       const add = PICNIC_STORY[Picnic.step].op === 'add';
-      return { add, take: subTake, ans: add ? addA + addB : subTotal - subTake };
+      return { add, a: addA, b: addB, take: subTake, ans: add ? addA + addB : subTotal - subTake };
       /* eslint-enable no-undef */
     });
-    if (q.add) { await x.page.evaluate(() => { document.getElementById('pcPlateA').click(); document.getElementById('pcPlateB').click(); }); }
+    if (q.add) {
+      // 一次點擊只放一顆，全部放完才出現答案
+      for (const [id, n] of [['pcPlateA', q.a], ['pcPlateB', q.b]]) {
+        for (let k = 0; k < n; k++) {
+          await x.page.evaluate(id => document.getElementById(id).click(), id);
+          if (i === 0 && id === 'pcPlateA' && k === 0) await x.snap('picnic 1: one placed');
+        }
+      }
+    }
     else for (let k = 0; k < q.take; k++) await x.page.evaluate(() => document.querySelector('#pcSpread .pc-item:not(.eaten)').click());
     const pickOpt = ok => x.page.evaluate(([ans, ok]) =>
       Array.from(document.querySelectorAll('#picnicChoices .choice-btn')).find(b => (Number(b.textContent) === ans) === ok).click(), [q.ans, ok]);
