@@ -2045,6 +2045,24 @@
       border-color: #9e9e9e;
       color: #424242;
     }
+    .tweak-row-break { flex-basis: 100%; height: 0; }
+    .tweak-btn.confirm-btn {
+      background: #43a047;
+      border-color: #1b5e20;
+      color: #ffffff;
+      font-size: 1.6rem;
+      padding: 10px 48px;
+      box-shadow: 0 4px 12px rgba(67,160,71,0.35);
+    }
+    .tweak-btn.confirm-btn .zy-unit, .tweak-btn.confirm-btn .zy-unit * { color: inherit !important; }   /* 注音跟按鈕字同色才看得清楚 */
+    .tweak-btn.confirm-btn:disabled {
+      background: #e0e0e0;
+      border-color: #bdbdbd;
+      color: #757575;
+      box-shadow: none;
+      transform: none;
+      cursor: not-allowed;
+    }
     .tweak-count-pill {
       font-size: 1.6rem;
       font-weight: 900;
@@ -4715,7 +4733,7 @@
     // =========================================================================
     // build：之後只有改到數學樂園出題、作答的 PR 才 +1（跟邏輯遊戲的 build 分開算）
     // 2（M2c）：offMs／activeMs／firstAnswer.off 開始記數字（build 1 一律是 null）
-    const MONTESSORI_LOG_BUILD = 8;   // 加減乘除、銀行的錯誤選項改成都在答案附近（7：#48 K1：天平照難度標籤改出題範圍（6：#54 S3：除法自己分珠子（5：#54 S2 念完才出教具、點珠改數第幾顆；4：#54 S1 開題朗讀；3：M3 加了 beadCount／verticalHint 輔助和天平的 actions.steps）
+    const MONTESSORI_LOG_BUILD = 9;   // 天平按「確認」才算作答（8：加減乘除、銀行的錯誤選項改成都在答案附近（7：#48 K1：天平照難度標籤改出題範圍（6：#54 S3：除法自己分珠子（5：#54 S2 念完才出教具、點珠改數第幾顆；4：#54 S1 開題朗讀；3：M3 加了 beadCount／verticalHint 輔助和天平的 actions.steps）
     // 分頁 id、紀錄 id 不用 Math.random（不能改變出題用的亂數序列）
     const qlogTab = (() => {
       try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0].toString(36).padStart(6, '0').slice(-6); }
@@ -4723,7 +4741,7 @@
     })();
     let qlogRecSeq = 0;
     let qlogRetryMistakeId = null;   // 錯題本「再練一次」：只傳給下一次開題（出的是同題型的新題目）
-    let qlogBalanceSteps = 0;        // 天平：第一次點選項之前按了幾次 +1／−1
+    let qlogBalanceSteps = 0;        // 天平：第一次作答之前按了幾次 +1／−1
     let qlogWrongSeen = { id: null, values: new Set() };   // 這一筆紀錄已經答錯過的值（鍵盤 Enter／Space 重按同一個錯的選項算 dup）
 
     const QLOG_MODE_MODULE = { 1: 'add', 2: 'sub', 3: 'mul', 4: 'div', 5: 'bank', 6: 'challenge', 7: 'balance' };
@@ -4792,7 +4810,7 @@
         lastWrite: now, childId: activeChildId, game: 'montessori', module: info.module, sub: info.sub,
         difficulty: info.difficulty, source, via: qlogRetryMistakeId ? 'mistakeBook' : null, mistakeId: qlogRetryMistakeId || null,
         qk: qlogId(info.qk), summary: questionDesc(currentMode),
-        // 7 個題型第一次作答都是 4 選 1；天平第一次點選項時才覆寫 p（先按過 +1／−1 → null），只用 +1／−1 → form:'stepper'
+        // 7 個題型第一次作答都是 4 選 1；天平第一次作答時才覆寫 p（先按過 +1／−1 → null）；build 8 以前只用 +1／−1 調到平衡的是 form:'stepper'
         form: null, nOptions, p: nOptions ? 1 / nOptions : null,
         speech: speechInfo(),
         soundOn: !!isSoundOn,
@@ -4897,7 +4915,7 @@
       qlogClose('correct');
     }
 
-    // 天平點選項：第一次點選項時記下之前按了幾次 +1／−1；按過就不是純猜（p:null）
+    // 天平作答（點選項，或放好珠子按「確認」）：第一次作答時記下之前按了幾次 +1／−1；按過就不是純猜（p:null）
     function qlogBalanceChoice(ok, value) {
       const r = qlogActive;
       const first = !!r && r.outcome === null && !r.firstAnswer;
@@ -4918,17 +4936,6 @@
         if (r.aidCounts && r.aidCounts.beadCount) { r.aidCounts.beadCount++; return; }
         qlogEvent('a', 'beadCount');
       } catch (e) {}
-    }
-
-    // 天平只用 +1／−1 調到平衡：沒有點過選項 → firstAnswer:null、form:'stepper'、p:null
-    function qlogBalanceStepperCorrect(value) {
-      const r = qlogActive;
-      if (r && r.outcome === null) {
-        const hadAnswer = !!r.firstAnswer;
-        qlogEvent('c', value);
-        if (!hadAnswer) { r.firstAnswer = null; r.form = 'stepper'; r.p = null; }
-      }
-      qlogClose('correct');
     }
 
     // =========================================================================
@@ -6195,8 +6202,8 @@
       // #54 S1：朗讀稿 = 畫面說明 + 算式（左邊用 balanceLeftParts 組，困難題才有兩個加數）
       const balanceFormulaSpeech = balanceLeftParts.join(' ➕ ') + ` 🟰 ${balanceBaseR} ➕ ❓`;
       setInstruction(
-        `⚖️ <strong>蒙特梭利數字天平：</strong>天平兩邊一樣重才會完全水平！請在右盤放上足夠的珠子，讓天平平衡喔！`,
-        `天平兩邊一樣重才會完全水平！請在右盤放上足夠的珠子，讓天平平衡喔！${balanceFormulaSpeech}`
+        `⚖️ <strong>蒙特梭利數字天平：</strong>天平兩邊一樣重才會完全水平！請在右盤放上足夠的珠子，放好了就點「確認」喔！`,
+        `天平兩邊一樣重才會完全水平！請在右盤放上足夠的珠子，放好了就點「確認」喔！${balanceFormulaSpeech}`
       );
 
       const isHard = balanceLeftParts.length > 1;
@@ -6288,6 +6295,10 @@
             <button class="tweak-btn" style="background:#fafafa; border-color:#bbb; font-size:1.1rem;" onclick="setBalanceGuess(0)">
               🗑️ 清空重放
             </button>
+            <div class="tweak-row-break"></div>
+            <button class="tweak-btn confirm-btn" id="balanceConfirmBtn" onclick="submitBalanceGuess()" disabled>
+              ✅ ${zy("確認")}
+            </button>
           </div>
 
           <div style="text-align:center; font-size:1.55rem; font-weight:bold; color:#5c3513; margin: 14px 0 10px;">
@@ -6308,6 +6319,7 @@
         btn.textContent = opt;
         btn.onclick = () => {
           setBalanceGuess(opt);
+          submitBalanceGuess();
           if (balanceBaseR + opt !== balanceWeightL) {
             // 答錯的選項停用（+1／−1 微調不受影響）
             btn.style.opacity = "0.25";
@@ -6377,18 +6389,19 @@
     function adjustBalanceGuess(delta) {
       Sound.click();
       qlogBalanceSteps++;   // M2b：天平 firstAnswer.stepsBefore
-      qlogEvent('x', delta > 0 ? '+1' : '-1');   // M3：actions.steps（調到平衡的那一步也要在關紀錄之前記）
+      qlogEvent('x', delta > 0 ? '+1' : '-1');   // M3：actions.steps
       const nextVal = Math.max(0, balanceCurrentGuess + delta);
-      setBalanceGuess(nextVal, true);
+      setBalanceGuess(nextVal);
     }
 
-    function setBalanceGuess(val, isTweak = false) {
+    // 只更新畫面（珠子、數字、傾斜），不判對錯；判對錯在 submitBalanceGuess
+    function setBalanceGuess(val) {
       balanceCurrentGuess = val;
       
       const unkLabel = document.getElementById('balanceUnknownLabel');
       if (unkLabel) {
         unkLabel.textContent = val > 0 ? val : "❓";
-        unkLabel.style.color = val === balanceTargetAns ? "#2e7d32" : "#e65100";
+        unkLabel.style.color = "#e65100";   // 確認之前不變綠，不然會洩漏答案
       }
 
       const pill = document.getElementById('tweakPillText');
@@ -6401,19 +6414,28 @@
         countText.textContent = `${balanceBaseR + val} 顆`;
       }
 
-      updateScaleTilt();
+      const confirmBtn = document.getElementById('balanceConfirmBtn');
+      if (confirmBtn) confirmBtn.disabled = val === 0;   // 還沒放珠子不能確認
 
-      // 檢查是否平衡
+      updateScaleTilt();
+    }
+
+    // 按「確認」或直接點選項：這時候才判對錯
+    function submitBalanceGuess() {
+      const val = balanceCurrentGuess;
+      if (val === 0) return;
       const totalR = balanceBaseR + val;
       if (totalR === balanceWeightL) {
         // 🎉 完美平衡！
+        const unkLabel = document.getElementById('balanceUnknownLabel');
+        if (unkLabel) unkLabel.style.color = "#2e7d32";
         lockChoiceButtons(
           document.getElementById('balanceChoices'),
           document.querySelector('.balance-tweak-bar')
         );
         Sound.correct();
         AnalyticsBook.recordAnswer(7, true);
-        if (isTweak) qlogBalanceStepperCorrect(val); else qlogBalanceChoice(true, val);
+        qlogBalanceChoice(true, val);
         const card = document.getElementById('balanceScaleCard');
         if (card) card.classList.add('balanced-glow');
 
@@ -6428,20 +6450,20 @@
           );
         }, 500);
       } else {
-        if (!isTweak && val > 0) {
-          // 直接點選錯誤選項
-          Sound.wrong();
-          AnalyticsBook.recordAnswer(7, false);
-          qlogBalanceChoice(false, val);
-          MistakeBook.record(
-            7,
-            "⚖️ 數字天平",
-            questionDesc(7),
-            val,
-            balanceTargetAns
-          );
-          Mascot.setSad("哎呀，天平歪歪的！再放幾顆或拿走幾顆試試看喔！");
-        }
+        // 同一個錯的數量連按「確認」不重複記錯：改過珠子才能再確認
+        const confirmBtn = document.getElementById('balanceConfirmBtn');
+        if (confirmBtn) confirmBtn.disabled = true;
+        Sound.wrong();
+        AnalyticsBook.recordAnswer(7, false);
+        qlogBalanceChoice(false, val);
+        MistakeBook.record(
+          7,
+          "⚖️ 數字天平",
+          questionDesc(7),
+          val,
+          balanceTargetAns
+        );
+        Mascot.setSad("哎呀，天平歪歪的！再放幾顆或拿走幾顆試試看喔！");
       }
     }
 
