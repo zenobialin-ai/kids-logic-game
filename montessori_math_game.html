@@ -715,13 +715,18 @@
     /* 答對彈窗卡片 (柔和護眼象牙青) */
     .success-badge {
       display: none;
-      position: absolute;
+      position: fixed;   /* 跟著螢幕，不跟著題目區：捲到哪裡都看得到 */
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
       background: rgba(248, 253, 246, 0.99);
       border: 7px solid #739d67;
-      padding: 34px 50px;
+      padding: 20px 50px 0;
+      box-sizing: border-box;
+      width: min(92vw, 640px);
+      max-height: 94vh;
+      overflow-y: auto;
+      overflow-x: hidden;   /* 貼紙閃爍放大時會短暫超出，不要出現左右捲軸 */
       border-radius: 32px;
       text-align: center;
       box-shadow: 0 18px 45px rgba(35,55,30,0.28);
@@ -736,16 +741,101 @@
 
     .success-badge h2 {
       color: #314b28;
-      font-size: 2.7rem;
-      margin-bottom: 14px;
+      font-size: 2.2rem;
+      margin: 10px 0 6px;
       line-height: 1.7;
     }
 
     .success-badge p {
       font-size: 1.8rem;
       color: #263820;
-      margin-bottom: 26px;
+      margin: 0 0 12px;
       line-height: 1.8;
+    }
+
+    /* 過關視窗裡的小熊與擊掌（小熊是從老師工作站搬過來的同一隻，衣服、表情都一樣） */
+    .success-bear-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding-top: 34px;   /* 小熊往上跳的空間 */
+    }
+    .success-badge .mascot-figure-box { width: 170px; height: 195px; min-height: 0; margin: 0; flex: none; }
+    .success-badge .mascot-svg { width: 165px; height: 190px; max-height: none; }
+    .success-badge .mascot-box.state-happy .mascot-svg { animation-name: successBearJump; }
+    @keyframes successBearJump {
+      from { transform: translateY(0) rotate(-3deg); }
+      to { transform: translateY(-16px) rotate(3deg); }
+    }
+    .success-badge .mascot-box.high-fived .mascot-svg { animation: successBearFive 0.6s ease-out; }
+    @keyframes successBearFive {
+      0% { transform: scale(1) rotate(0deg); }
+      30% { transform: scale(1.14, 0.94) rotate(12deg); }
+      65% { transform: translateY(-26px) scale(0.98, 1.06) rotate(-8deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    /* 按鈕列黏在視窗底部：內容太長要捲動時，「再來一題」也一直看得到 */
+    .success-actions {
+      position: sticky;
+      bottom: 0;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+      justify-content: center;
+      background: #f8fdf6;
+      padding: 10px 0 18px;
+    }
+    .high-five-btn {
+      position: relative;
+      flex: none;
+      width: 128px;
+      min-height: 128px;
+      border: 5px solid #f57c00;
+      border-radius: 36px;
+      background: #fff3e0;
+      color: #6d3200;
+      font-size: 1.4rem;
+      font-weight: 900;
+      line-height: 1.5;
+      cursor: pointer;
+      padding: 8px;
+      animation: highFiveInvite 1s ease-in-out infinite;
+    }
+    .high-five-btn .hand { display: block; font-size: 3.6rem; line-height: 1.15; }
+    @keyframes highFiveInvite { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+    .high-five-btn.done { animation: none; cursor: default; background: #fff9c4; border-color: #fbc02d; }
+    .high-five-star {
+      position: absolute;
+      left: 50%;
+      top: 40%;
+      font-size: 1.7rem;
+      line-height: 1;
+      pointer-events: none;
+      animation: highFiveStar 0.8s ease-out forwards;
+    }
+    @keyframes highFiveStar {
+      from { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
+      to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.2); opacity: 0; }
+    }
+    @media (max-width: 480px), (max-height: 700px) {
+      .success-bear-row { gap: 12px; padding-top: 22px; }
+      .success-badge .mascot-figure-box { width: 116px; height: 134px; }
+      .success-badge .mascot-svg { width: 114px; height: 131px; }
+      .high-five-btn { width: 108px; min-height: 104px; border-radius: 28px; font-size: 1.2rem; }
+      .high-five-btn .hand { font-size: 2.7rem; }
+      .success-badge h2 { font-size: 1.75rem; margin-top: 4px; }
+      .success-badge p { font-size: 1.35rem; }
+      .success-badge .modal-close-btn { width: 44px; height: 44px; top: 8px; right: 8px; font-size: 1.7rem; }
+      .success-bear-row { padding-right: 40px; }   /* 擊掌按鈕不要壓到 ✕ */
+      .success-actions { padding: 8px 0 12px; }
+      #nextBtnText { font-size: 1.3rem !important; padding: 8px 16px !important; }
+      #closeBtnText { display: none; }   /* 小螢幕放不下兩顆；右上角的 ✕ 是同一個功能 */
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .success-badge .mascot-box .mascot-svg, .high-five-btn, .high-five-star { animation: none !important; }
+      .high-five-star { display: none; }
     }
 
     /* 教學原理說明卡 (大字版・舒視草綠底) */
@@ -904,8 +994,7 @@
       }
 
       .success-badge {
-        padding: 24px 18px;
-        width: 92%;
+        padding: 14px 18px 0;
         border-width: 5px;
       }
 
@@ -2849,6 +2938,12 @@
       <!-- 右上角直接關閉大按鈕 -->
       <button class="modal-close-btn" onclick="closeModal()" title="關閉視窗">✕</button>
       
+      <!-- 小熊搬進來慶祝（SuccessBear.enter）＋擊掌；不擊掌也能直接按下面的按鈕 -->
+      <div class="success-bear-row">
+        <div id="successBearSlot"></div>
+        <button type="button" class="high-five-btn" id="highFiveBtn" onclick="SuccessBear.highFive()"></button>
+      </div>
+
       <h2 id="modalTitle"></h2>
       <p id="modalDesc"></p>
       
@@ -2856,9 +2951,9 @@
       <div id="rewardContainer"></div>
       
       <!-- 底部雙按鈕：直接關閉 + 再來一題 -->
-      <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-top: 10px;">
-        <button class="action-btn" style="background:#a67347; font-size: 1.55rem; padding: 12px 28px;" onclick="closeModal()" id="closeBtnText"></button>
-        <button class="action-btn" style="font-size: 1.65rem; padding: 14px 34px;" onclick="nextQuestion()" id="nextBtnText"></button>
+      <div class="success-actions">
+        <button class="action-btn" style="background:#a67347; font-size: 1.3rem; padding: 10px 20px;" onclick="closeModal()" id="closeBtnText"></button>
+        <button class="action-btn" style="font-size: 1.5rem; padding: 10px 28px;" onclick="nextQuestion()" id="nextBtnText"></button>
       </div>
     </div>
 
@@ -4507,7 +4602,9 @@
       "常": "ㄔㄤˊ",
       "陣": "ㄓㄣˋ",
       "列": "ㄌㄧㄝˋ",
-      "徹": "ㄔㄜˋ"
+      "徹": "ㄔㄜˋ",
+      "掌": "ㄓㄤˇ",
+      "啪": "ㄆㄚ"
     };
 
     // 詞的讀音（M1d）：比單字優先、長的詞先比對；破音字（家長、轉一圈、一樣重）、輕聲（做得、爸爸、看看…）
@@ -5304,6 +5401,25 @@
           this.snap();
         }
       },
+      // 擊掌「啪！」：一小段很快衰減的雜訊（雜訊用固定公式，不用 Math.random，不影響出題的亂數）
+      clap() {
+        try {
+          if (!soundOut()) return;
+          const rate = this.ctx.sampleRate, n = Math.floor(rate * 0.12);
+          const buf = this.ctx.createBuffer(1, n, rate), d = buf.getChannelData(0);
+          let seed = 1;
+          for (let i = 0; i < n; i++) {
+            seed = (seed * 16807) % 2147483647;
+            d[i] = (seed / 1073741823.5 - 1) * Math.exp(-i / (rate * 0.018));
+          }
+          const src = this.ctx.createBufferSource(), gain = this.ctx.createGain();
+          src.buffer = buf;
+          gain.gain.value = 0.45;
+          src.connect(gain);
+          gain.connect(this.ctx.destination);
+          src.start();
+        } catch(e) {}
+      },
       cheer() {
         try {
           if (!soundOut()) return;
@@ -5352,6 +5468,7 @@
         }, 3500);
       },
       poke() {
+        if (SuccessBear.active) { SuccessBear.highFive(); return; }   // 在過關視窗裡，摸小熊也算擊掌
         Sound.click();
         const quotes = [
           "小熊最喜歡陪你算數學了！加油喔！🧸",
@@ -6024,6 +6141,7 @@
       if (overlay) overlay.style.display = 'none';
       const modal = document.getElementById('successModal');
       if (modal) modal.style.display = 'none';
+      SuccessBear.leave();
       const dm = document.getElementById('deviceGuideModal');
       if (dm) dm.style.display = 'none';
       const sm = document.getElementById('stickerAlbumModal');
@@ -6084,6 +6202,51 @@
       switchMode(currentMode);
     }
 
+    // 🧸 過關時把小熊從工作站搬進視窗（同一個元素，衣服和表情不用另外畫），關視窗時搬回去
+    const SuccessBear = {
+      active: false,
+      holder: null,   // 留在工作站原位的空白，版面才不會跳動
+      enter() {
+        const btn = document.getElementById('highFiveBtn');
+        btn.disabled = false;
+        btn.classList.remove('done');
+        btn.innerHTML = '<span class="hand">✋</span>' + zy('擊掌');
+        btn.setAttribute('aria-label', '跟小熊擊掌');
+        if (this.active) return;
+        const box = document.getElementById('mascotBox');
+        this.holder = document.createElement('div');
+        this.holder.className = 'mascot-figure-box';
+        this.holder.style.visibility = 'hidden';
+        box.replaceWith(this.holder);
+        document.getElementById('successBearSlot').appendChild(box);
+        this.active = true;
+      },
+      highFive() {
+        const btn = document.getElementById('highFiveBtn');
+        if (!this.active || btn.disabled) return;   // 一次過關擊掌一次
+        btn.disabled = true;
+        btn.classList.add('done');
+        btn.innerHTML = '<span class="hand">🌟</span>' + zy('啪！');
+        Sound.clap();
+        Mascot.setHappy("太棒了！");
+        document.getElementById('mascotBox').classList.add('high-fived');   // 下次 Mascot.render 會重設 className
+        for (let i = 0; i < 8; i++) {
+          const s = document.createElement('span');
+          s.className = 'high-five-star';
+          s.textContent = '⭐';
+          s.style.setProperty('--dx', Math.round(Math.cos(i * Math.PI / 4) * 85) + 'px');
+          s.style.setProperty('--dy', Math.round(Math.sin(i * Math.PI / 4) * 85) + 'px');
+          btn.appendChild(s);
+        }
+      },
+      leave() {
+        if (!this.active) return;
+        this.holder.replaceWith(document.getElementById('mascotBox'));
+        this.holder = null;
+        this.active = false;
+      }
+    };
+
     function showSuccess(title, desc) {
       // 獎勵星星與檢查解鎖貼紙
       const newUnlockedSticker = addStarAndCheckReward();
@@ -6110,6 +6273,7 @@
         `;
       }
 
+      SuccessBear.enter();
       Confetti.burst(); // 發射繽紛彩帶紙花
       // 語音已全面移除
       document.getElementById('modalTitle').innerHTML = zy(title);
@@ -6117,6 +6281,7 @@
       const overlay = document.getElementById('modalOverlay');
       if (overlay) overlay.style.display = 'block';
       document.getElementById('successModal').style.display = 'block';
+      document.getElementById('successModal').scrollTop = 0;
     }
 
     // 答對後停用目前題目的所有選項（下一次出題時會重新產生按鈕）
