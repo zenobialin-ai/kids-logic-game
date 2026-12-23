@@ -58,7 +58,7 @@
  *   依出現順序換成 <tab#1>…、<qrec#1>…（紀錄裡的其他欄位，包括 qk 雜湊，都是固定的）
  *
  * 【情境】（一位孩子、一個分頁）
- *   1. 7 個題型依序：答錯一次 → 答對一次 → 「再來一題」；天平再用 +1 微調答對一題
+ *   1. 7 個題型依序：答錯一次 → 答對一次 → 「再來一題」；天平再用 +1 放珠子、按「確認」答對一題
  *      （除法先 __regressSpeechFinish() 打開籃子、點籃子分完珠子，答案按鈕才出現）
  *   2. 貼紙簿：打開、關閉
  *   3. 打卡：打開、打卡、關閉
@@ -329,14 +329,17 @@ async function run(x, reload) {
     await x.snap(`mode${mode}: next question`);
   }
 
-  // 天平：用 +1 微調答對
+  // 天平：用 +1 放到正確的數量（還不會過關），按「確認」才答對
   const target = await x.page.evaluate(() => balanceTargetAns);   // eslint-disable-line no-undef
   for (let i = 0; i < target; i++) {
     await x.click('.balance-tweak-bar .add-btn');
     await x.tick(50);
   }
   await x.tick(800);
-  await x.snap('mode7: tweak +1 balanced');
+  await x.snap('mode7: tweak +1 balanced, not confirmed');
+  await x.click('#balanceConfirmBtn');
+  await x.tick(800);
+  await x.snap('mode7: tweak +1 confirmed');
   await x.closeModalIn('successModal');
   await x.snap('mode7: success closed (x)');
 
