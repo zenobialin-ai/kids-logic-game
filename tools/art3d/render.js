@@ -3,7 +3,7 @@
  * 數學樂園的 3D 圖案：用 SDF 建模、WebGL 算光影，輸出透明 WebP（遊戲執行時不需要 3D，只用算好的圖）
  *   PLAYWRIGHT_PATH=<playwright 模組路徑> node tools/art3d/render.js tools/art3d/out [名稱開頭…]
  *   python tools/art3d/embed.py        （把 out/*.webp 嵌進 montessori_math_game.html）
- * 小熊各部位是正交投影、座標跟網頁裡 SVG 的 viewBox（140×160）一樣，衣服才對得上；改位置時兩邊要一起改。
+ * 毛茸茸的小熊和小兔在 fur.js。
  */
 const {chromium}=require(process.env.PLAYWRIGHT_PATH || 'playwright'),fs=require('fs'),path=require('path');
 const LIB=`
@@ -71,29 +71,6 @@ vec2 map(vec3 p){float a=atan(p.z,p.x);vec3 q=p+vec3(0,.52,0);float r0=.5+.2*(q.
  r=U(r,vec2(f*.7,2.));r=U(r,vec2(length(p-vec3(0,.78,0))-.2,3.));r=U(r,vec2(cap(p,vec3(0,.93,0),vec3(.1,1.12,0),.022),5.));
  float sp=9.;for(int i=0;i<13;i++){float k=float(i);float an=k*2.4;float y=.0+mod(k*.37,1.)*.44;float rr=.60-.62*y;vec3 c=vec3(cos(an)*rr,y,sin(an)*rr);vec3 t=vec3(sin(k*3.),cos(k*5.)*.5,cos(k*2.))*.05;sp=min(sp,cap(p,c-t,c+t,.026));}return U(r,vec2(sp,4.));}
 void mat(vec3 p,vec3 n,float m,inout vec3 c,inout float g,inout float s,inout float ss){if(m<1.5){float a=atan(p.z,p.x);c=mix(vec3(.2,.55,.9),vec3(.72,.9,1.),smoothstep(-.3,.6,cos(a*22.)));g=.14;ss=.2;}else if(m<2.5){c=vec3(1.,.66,.78);g=.32;s=36.;ss=.6;}else if(m<3.5){c=vec3(.86,.04,.08);g=.85;s=120.;ss=.4;}else if(m<4.5){float k=floor(mod(atan(p.z,p.x)*3.,4.));c=k<1.?vec3(1.,.85,.15):k<2.?vec3(.25,.7,1.):k<3.?vec3(.5,.9,.3):vec3(1.,.45,.2);g=.5;}else{c=vec3(.3,.5,.15);}}`};
-// 小熊／小兔：正交投影，座標跟原本 SVG viewBox 一樣（x 右、y 下），衣服才對得上
-const ORTHO=(W,H)=>`vec2 q=vec2((gl_FragCoord.x+J.x)/R.x*${W}.,${H}.-(gl_FragCoord.y+J.y)/R.y*${H}.);ro=vec3((q.x-70.)/20.,-(q.y-80.)/20.,6.);rd=vec3(0,0,-1);`;
-const E3=(x,y,rx,ry,rz,z)=>`el(p-vec3(${((x-70)/20).toFixed(3)},${(-(y-80)/20).toFixed(3)},${z.toFixed(3)}),vec3(${(rx/20).toFixed(3)},${(ry/20).toFixed(3)},${(rz/20).toFixed(3)}))`;
-const FUR='.022*(ns(p*vec3(17.,8.,17.))-.5)+.014*(ns(p*36.)-.5)';
-const bear={feet:`float f=min(${E3(48,144,16,11,17,.35)},${E3(92,144,16,11,17,.35)});vec2 r=vec2(f+${FUR},1.);float k=min(${E3(48,145,8.5,6,5,1.05)},${E3(92,145,8.5,6,5,1.05)});${[41,48,55,85,92,99].map(x=>`k=min(k,${E3(x,x%44==4||x==92?135.5:137.5,2.6,2.6,2.6,1.0)});`).join('')}return U(r,vec2(k,3.));`,
- torso:`float f=sm(${E3(70,116,34,28,28,0)},${E3(70,90,25,20,21,0)},.5);vec2 r=vec2(f+${FUR},1.);return U(r,vec2(${E3(70,115,23,21,10,1.03)}+.012*(ns(p*24.)-.5),2.));`,
- head:`float f=${E3(70,53,35,30,29,.35)};f=sm(f,min(${E3(42,28,15,15,8,.1)},${E3(98,28,15,15,8,.1)}),.22);f=max(f,-min(${E3(42,28,8.5,8.5,6,.52)},${E3(98,28,8.5,8.5,6,.52)}));vec2 r=vec2(f*.85+${FUR},1.);r=U(r,vec2(min(${E3(42,28,9,9,3,.3)},${E3(98,28,9,9,3,.3)}),3.));r=U(r,vec2(${E3(70,63,16,12,12,1.55)}+.01*(ns(p*24.)-.5),2.));return U(r,vec2(${E3(70,57,6.2,4.4,4.5,2.12)},4.));`};
-const arm=(a,b,r,pads)=>`float f=min(cap(p,${a},${b},${r}),cap(p,${a.replace('vec3(-','vec3(')},${b.replace('vec3(-','vec3(')},${r}));vec2 q=vec2(f+${FUR},1.);return U(q,vec2(min(${pads}),3.));`;
-bear.armsIdle=arm('vec3(-1.35,-.45,.75)','vec3(-.98,-1.38,1.35)','.44',`${E3(51,109,5.5,4.5,3.2,1.72)},${E3(89,109,5.5,4.5,3.2,1.72)}`);
-bear.armsHappy=arm('vec3(-1.35,-.05,.5)','vec3(-1.98,1.82,.8)','.44',`${E3(29.5,42,6.2,5.6,3.2,1.17)},${E3(110.5,42,6.2,5.6,3.2,1.17)}`);
-bear.armsSad=arm('vec3(-1.4,-.2,1.1)','vec3(-.95,1.02,2.0)','.4',`${E3(51,58.5,5,5,3.2,2.33)},${E3(89,58.5,5,5,3.2,2.33)}`);
-const FURMAT=`void mat(vec3 p,vec3 n,float m,inout vec3 c,inout float g,inout float s,inout float ss){float k=ns(p*vec3(26.,13.,20.));if(m<1.5){c=mix(vec3(.72,.42,.19),vec3(.95,.64,.35),k*.75+.15)*mix(.62,1.06,smoothstep(.1,.95,n.z));g=.03;s=9.;ss=.22;}else if(m<2.5){c=mix(vec3(.95,.83,.66),vec3(1.,.95,.84),k)*mix(.75,1.,smoothstep(.1,.9,n.z));g=.03;s=9.;ss=.25;}else if(m<3.5){c=vec3(.98,.68,.58);g=.12;s=20.;ss=.55;}else{c=vec3(.22,.1,.06);g=.75;s=70.;ss=.05;}}`;
-for(const k in bear)O['bear_'+k]={w:350,h:400,cam:ORTHO(140,160),step:'.7',eps:'.004',src:`vec2 map(vec3 p){${bear[k]}}\n${k==='torso'||k==='feet'?`float hd(vec3 p){return ${E3(70,53,35,30,29,.35)};} float bd(vec3 p){return ${E3(70,116,34,28,28,0)};} float occ(vec3 p){return min(map(p).x,${k==='torso'?'hd(p)+.12':'bd(p)+.1'});}`:OCC}\n${FURMAT}`};
-const RX=(x,y,a,b,c,z)=>E3(x+20,y+8,a,b,c,z);
-O.rabbit={w:280,h:400,cam:`vec2 q=vec2(20.+(gl_FragCoord.x+J.x)/R.x*100.,8.+144.-(gl_FragCoord.y+J.y)/R.y*144.);ro=vec3((q.x-70.)/20.,-(q.y-80.)/20.,6.);rd=vec3(0,0,-1);`,step:'.65',eps:'.004',src:`
-vec3 ear(vec3 p){p.x=abs(p.x);p-=vec3(.7,2.12,.1);p.xy*=rt(.16);return p;}
-vec2 map(vec3 p){float b=sm(${RX(50,105,27,29,25,0)},${RX(50,63,31,27,27,.35)},.18);vec3 e=ear(p);float er=max(el(e,vec3(.42,1.2,.26)),-el(e-vec3(0,-.05,.26),vec3(.24,.94,.16)));b=sm(b,er,.12);
- vec3 a=p;a.x=abs(a.x);b=min(b,cap(a,vec3(1.12,-.75,.45),vec3(.98,-1.55,1.05),.33));b=min(b,min(${RX(33,130,15,8.5,17,.5)},${RX(67,130,15,8.5,17,.5)}));b=sm(b,min(${RX(44,71,8,6.5,6,1.5)},${RX(56,71,8,6.5,6,1.5)}),.1);
- vec2 r=vec2(b*.85+(${FUR})*.45,1.);r=U(r,vec2(el(e-vec3(0,-.05,.1),vec3(.24,.94,.1)),3.));
- float v=max(${RX(50,105,28.6,30.4,26.6,0)},max(p.y+.92,-(p.y+2.12)));r=U(r,vec2(v,5.));for(int i=0;i<2;i++)r=U(r,vec2(length(p-vec3(0,-1.2-.5*float(i),1.36))-.085,6.));
- vec3 y=p;y.x=abs(y.x);r=U(r,vec2(el(y-vec3(.6,.72,1.5),vec3(.21,.25,.16)),4.));return U(r,vec2(${RX(50,67,3.8,2.8,3,1.86)},7.));}
-${OCC}
-void mat(vec3 p,vec3 n,float m,inout vec3 c,inout float g,inout float s,inout float ss){float k=ns(p*vec3(26.,13.,20.));if(m<1.5){c=mix(vec3(.88,.85,.9),vec3(1.,.99,.98),k)*mix(.68,1.,smoothstep(.05,.9,n.z));float ck=min(length(vec2(abs(p.x)-.98,p.y-.2)),9.);c=mix(vec3(1.,.62,.68),c,smoothstep(.12,.42,ck)*.55+.45);float mx=abs(p.x),my=p.y-.02+.13*sin(min(mx/.36,1.)*3.1416);if(p.z>1.&&mx<.36)c=mix(vec3(.4,.2,.25),c,smoothstep(.02,.05,abs(my)));g=.03;s=9.;ss=.25;}else if(m<3.5){c=vec3(1.,.66,.72);g=.08;ss=.6;}else if(m<4.5){c=vec3(.09,.05,.07);g=1.;s=160.;ss=0.;}else if(m<5.5){c=mix(vec3(.2,.52,.86),vec3(.3,.64,.95),step(.5,fract(p.x*3.)));g=.08;ss=.2;}else if(m<6.5){c=vec3(1.,.82,.25);g=.7;s=60.;}else{c=vec3(.95,.42,.5);g=.6;s=60.;ss=.4;}}`};
 // 盤子、籃子：九宮格貼圖（border-image），從正上方看
 const TOP=`ro=vec3(uv*1.0,6.);rd=vec3(0,0,-1);`;
 const RB=`float rb(vec2 p,float b,float r){vec2 d=abs(p)-b+r;return length(max(d,0.))+min(max(d.x,d.y),0.)-r;}`;
