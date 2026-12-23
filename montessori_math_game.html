@@ -4715,7 +4715,7 @@
     // =========================================================================
     // build：之後只有改到數學樂園出題、作答的 PR 才 +1（跟邏輯遊戲的 build 分開算）
     // 2（M2c）：offMs／activeMs／firstAnswer.off 開始記數字（build 1 一律是 null）
-    const MONTESSORI_LOG_BUILD = 7;   // #48 K1：天平照難度標籤改出題範圍（6：#54 S3：除法自己分珠子（5：#54 S2 念完才出教具、點珠改數第幾顆；4：#54 S1 開題朗讀；3：M3 加了 beadCount／verticalHint 輔助和天平的 actions.steps）
+    const MONTESSORI_LOG_BUILD = 8;   // 加減乘除、銀行的錯誤選項改成都在答案附近（7：#48 K1：天平照難度標籤改出題範圍（6：#54 S3：除法自己分珠子（5：#54 S2 念完才出教具、點珠改數第幾顆；4：#54 S1 開題朗讀；3：M3 加了 beadCount／verticalHint 輔助和天平的 actions.steps）
     // 分頁 id、紀錄 id 不用 Math.random（不能改變出題用的亂數序列）
     const qlogTab = (() => {
       try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0].toString(36).padStart(6, '0').slice(-6); }
@@ -6123,18 +6123,18 @@
       });
     }
 
-    function generateOptions(correctAnswer, min = 1, max = 15) {
-      const opts = new Set([correctAnswer]);
-      while (opts.size < 4) {
-        const offset = Math.floor(Math.random() * 5) - 2;
-        const candidate = correctAnswer + offset;
-        if (candidate >= min && candidate <= max && candidate !== correctAnswer) {
-          opts.add(candidate);
-        } else {
-          opts.add(Math.floor(Math.random() * 8) + 1);
-        }
-      }
-      return Array.from(opts).sort(() => Math.random() - 0.5);
+    // 4 個不重複的整數、都在 [min, max]、跟答案差 3 以內、正確答案剛好一個；最後洗牌
+    // 先抽「比答案小的有幾個」（0～3），答案才不會老是排在中間；min～max 至少要有 5 個數，也要比答案的範圍寬
+    function generateOptions(correctAnswer, min, max) {
+      const shuffle = arr => {
+        for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+        return arr;
+      };
+      const smaller = [1, 2, 3].map(d => correctAnswer - d).filter(v => v >= min);
+      const larger = [1, 2, 3].map(d => correctAnswer + d).filter(v => v <= max);
+      const counts = [0, 1, 2, 3].filter(k => k <= smaller.length && 3 - k <= larger.length);
+      const k = counts[Math.floor(Math.random() * counts.length)];
+      return shuffle([correctAnswer, ...shuffle(smaller).slice(0, k), ...shuffle(larger).slice(0, 3 - k)]);
     }
 
 
@@ -6189,18 +6189,6 @@
         balanceLeftParts = [balanceWeightL];
       }
       balanceBaseR = balanceWeightL - balanceTargetAns;
-    }
-
-    // 4 個不重複的整數、都在 [lo, hi]、正確答案剛好一個；先從答案 ±3 內挑，不夠才放寬到整個範圍；最後洗牌
-    function balanceOptions(t, lo, hi) {
-      const pool = []; for (let v = lo; v <= hi; v++) if (v !== t) pool.push(v);
-      const near = pool.filter(v => Math.abs(v - t) <= 3);
-      const src = near.length >= 3 ? near : pool;
-      const picked = new Set([t]);
-      while (picked.size < 4) picked.add(src[Math.floor(Math.random() * src.length)]);
-      const arr = Array.from(picked);
-      for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
-      return arr;
     }
 
     function renderBalanceScaleView() {
@@ -6313,7 +6301,7 @@
 
       // 渲染選項按鈕
       const choicesContainer = document.getElementById('balanceChoices');
-      const options = balanceOptions(balanceTargetAns, 1, BALANCE_CAP[currentDifficulty] || 9);
+      const options = generateOptions(balanceTargetAns, 1, BALANCE_CAP[currentDifficulty] || 9);
       options.forEach(opt => {
         const btn = document.createElement('button');
         btn.className = 'choice-btn';
@@ -7656,7 +7644,7 @@
       gateAids(['#addBarA', '#addBarB'], '.math-formula-box');   // #54 S2：念完才出現
 
       const choicesContainer = document.getElementById('addChoices');
-      const options = generateOptions(sum, 2, 20);
+      const options = generateOptions(sum, 1, 21);
       options.forEach(opt => {
         const btn = document.createElement('button');
         btn.className = 'choice-btn';
@@ -7850,7 +7838,7 @@
       gateAids(['#mulArrayHolder'], '#mulArrayHolder');   // #54 S2：念完才出現
 
       const choicesContainer = document.getElementById('mulChoices');
-      const options = generateOptions(product, 4, 20);
+      const options = generateOptions(product, 1, 38);
       options.forEach(opt => {
         const btn = document.createElement('button');
         btn.className = 'choice-btn';
@@ -7983,7 +7971,7 @@
         }
       };
 
-      const options = generateOptions(divPerPerson, 1, 7);
+      const options = generateOptions(divPerPerson, 1, 11);
       options.forEach(opt => {
         const btn = document.createElement('button');
         btn.className = 'choice-btn';
@@ -8020,36 +8008,20 @@
     // 🏛️ 蒙特梭利金色串珠大銀行 (小一4位數加減大挑戰)
     // =========================================================================
     
-    function generateBankOptions(ans) {
-      const ansStr = ans.toString();
-      const opts = new Set([ans]);
-      
-      const thDigit = parseInt(ansStr[0], 10) || 1;
-      const huDigit = parseInt(ansStr[1], 10) || 1;
-      const teDigit = parseInt(ansStr[2], 10) || 1;
-      const unDigit = parseInt(ansStr[3], 10) || 1;
-
-      // 千位干擾項
-      const thOffset = (thDigit > 3 ? -1 : 1) * 1000;
-      if (ans + thOffset >= 1000) opts.add(ans + thOffset);
-
-      // 百位干擾項
-      const huOffset = (huDigit > 3 ? -1 : 1) * 100;
-      if (ans + huOffset >= 1000) opts.add(ans + huOffset);
-
-      // 十位干擾項
-      const teOffset = (teDigit > 3 ? -1 : 1) * 10;
-      if (ans + teOffset >= 1000) opts.add(ans + teOffset);
-
-      // 個位干擾項
-      const unOffset = (unDigit > 3 ? -1 : 1) * 1;
-      if (ans + unOffset >= 1000) opts.add(ans + unOffset);
-
-      while (opts.size < 4) {
-        opts.add(ans + Math.floor(Math.random() * 200) - 100);
-      }
-
-      return Array.from(opts).slice(0, 4).sort(() => Math.random() - 0.5);
+    // 4 個選項 = 個位（對／錯）×另一位（對／錯）：兩位都要算對才選得到，也不能用「哪個數字最多選項一樣」猜答案
+    // 進退位題的另一位固定是十位（考有沒有進一／退一）；其他題從千、百、十位隨機挑一位
+    function generateBankOptions(ans, carrying) {
+      const wrongOffset = place => {   // 該位數字 +1 或 -1，不會動到別的位（千位也不會變 0）
+        const digit = Math.floor(ans / place) % 10;
+        const lowest = place === 1000 ? 1 : 0;
+        const dir = digit <= lowest ? 1 : digit >= 9 ? -1 : (Math.random() < 0.5 ? 1 : -1);
+        return dir * place;
+      };
+      const unitOffset = wrongOffset(1);
+      const otherOffset = wrongOffset(carrying ? 10 : [10, 100, 1000][Math.floor(Math.random() * 3)]);
+      const arr = [ans, ans + unitOffset, ans + otherOffset, ans + unitOffset + otherOffset];
+      for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+      return arr;
     }
 
     let bankOperation = 'add'; // 'add' or 'sub'
@@ -8268,7 +8240,7 @@
       gateAids(['#bankThA', '#bankThB', '#bankHuA', '#bankHuB', '#bankTeA', '#bankTeB', '#bankUnA', '#bankUnB'], '.bank-board');   // #54 S2：念完才出現
 
       // 產生 4 個四位數選項 (包含正確答案與干擾項)
-      const options = generateBankOptions(bankAnswer);
+      const options = generateBankOptions(bankAnswer, bankCarrying);
       const choiceBox = document.getElementById('bankChoices');
       options.forEach(opt => {
         const btn = document.createElement('button');
