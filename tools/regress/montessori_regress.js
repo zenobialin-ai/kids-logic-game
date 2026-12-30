@@ -66,7 +66,7 @@
  *   5. 錯題本：打開、按第一題的「立即重練此單元」、答對那個單元的新題目
  *   6. 學習分析：打開、關閉
  *   7. 重新整理頁面
- *   8. 小熊野餐：5 題走完（第 1 題先答錯一次）、野餐結局、切回加法
+ *   8. 小熊野餐：選地點和客人、6 種玩法各一題（青蛙和蠟燭先答錯一次）、小驚喜、結局、切回加法
  *
  * 【輸出】
  *   { pageErrors: { count, messages }, steps[], speech[], localStorage{} }
@@ -398,36 +398,67 @@ async function run(x, reload) {
   await reload();
   await x.snap('reload');
 
-  // 8. 小熊野餐：動手拿／吃 → 答題 → 往前走，5 題到結局
+  // 8. 小熊野餐：選地點、客人 → 5 站（指定順序，6 種玩法都走到）→ 小驚喜 → 結局
+  /* eslint-disable no-undef */
   await x.switchTo(8);
-  for (let i = 0; i < 5; i++) {
+  await x.snap('picnic: choose place');
+  await x.page.evaluate(() => document.querySelectorAll('.pc-card')[1].click());
+  await x.snap('picnic: choose guest');
+  const startTrip = async games => {
+    await x.page.evaluate(() => document.querySelectorAll('.pc-card')[0].click());
+    await x.page.evaluate(games => { Picnic.trip.games = games; Picnic.trip.surprises = { 2: PICNIC_SURPRISES[0] }; switchMode(8); }, games);
+  };
+  // 動手做到出現答案；thief 有動畫，要讓時間走
+  const act = async () => {
     await x.page.evaluate(() => window.__regressSpeechFinish());
-    const q = await x.page.evaluate(() => {
-      /* eslint-disable no-undef */
-      const add = PICNIC_STORY[Picnic.step].op === 'add';
-      return { add, a: addA, b: addB, take: subTake, ans: add ? addA + addB : subTotal - subTake };
-      /* eslint-enable no-undef */
-    });
-    if (q.add) {
-      // 一次點擊只放一顆，全部放完才出現答案
-      for (const [id, n] of [['pcPlateA', q.a], ['pcPlateB', q.b]]) {
-        for (let k = 0; k < n; k++) {
-          await x.page.evaluate(id => document.getElementById(id).click(), id);
-          if (i === 0 && id === 'pcPlateA' && k === 0) await x.snap('picnic 1: one placed');
-        }
+    const q = await x.page.evaluate(() => ({ game: Picnic.q.game, ans: Picnic.q.ans, take: Picnic.q.take, total: Picnic.q.total, hop: Picnic.q.hop, people: Picnic.q.people }));
+    await x.page.evaluate(q => {
+      const el = id => document.getElementById(id);
+      if (q.game === 'frog') for (let i = 0; i < q.hop; i++) el('pcPond').click();
+      if (q.game === 'thief') el('pcThief').click();
+      if (q.game === 'cloth') el('pcCloth').click();
+      if (q.game === 'bubble') for (let i = 0; i < q.take; i++) document.querySelectorAll('#pcSpread .pc-item')[i].click();
+      if (q.game === 'share') for (let i = 0; i < q.total; i++) document.querySelectorAll('.pc-dish')[i % q.people].click();
+    }, q);
+    if (q.game === 'thief') await x.tick(230 * q.take + 50);
+    return q;
+  };
+  const answerPicnic = async (q, ok) => {
+    await x.page.evaluate(([q, ok]) => {
+      if (q.game === 'candle') {   // 自己湊數量，按「確認」才判對錯
+        const want = ok ? q.ans : q.ans - 1, n = () => document.querySelectorAll('#pcCandles .pc-item').length;
+        while (n() < want) document.getElementById('pcCake').click();
+        document.getElementById('pcConfirm').click();
+        return;
       }
+      Array.from(document.querySelectorAll('#picnicChoices .choice-btn')).find(b => (Number(b.textContent) === q.ans) === ok).click();
+    }, [q, ok]);
+  };
+  const next = async () => { await x.page.evaluate(() => document.getElementById('pcNext').click()); await x.tick(50); };
+  const trip = ['frog', 'thief', 'cloth', 'candle', 'bubble'];
+  await startTrip(trip);
+  for (let i = 0; i < 5; i++) {
+    const q = await act();
+    if (q.game === 'frog' || q.game === 'candle') { await answerPicnic(q, false); await x.snap(`picnic ${q.game}: wrong`); }
+    await answerPicnic(q, true);
+    await x.tick(800);
+    await x.snap(`picnic ${q.game}: correct`);
+    await next();
+    if (i === 1) {
+      await x.snap('picnic: surprise');
+      await x.page.evaluate(() => document.getElementById('pcToy').click());
+      await next();
     }
-    else for (let k = 0; k < q.take; k++) await x.page.evaluate(() => document.querySelector('#pcSpread .pc-item:not(.eaten)').click());
-    const pickOpt = ok => x.page.evaluate(([ans, ok]) =>
-      Array.from(document.querySelectorAll('#picnicChoices .choice-btn')).find(b => (Number(b.textContent) === ans) === ok).click(), [q.ans, ok]);
-    if (i === 0) { await pickOpt(false); await x.snap('picnic 1: wrong'); }
-    await pickOpt(true);
-    await x.tick(400);
-    await x.snap(`picnic ${i + 1}: correct`);
-    await x.page.evaluate(() => document.getElementById('pcNext').click());
-    await x.tick(50);
   }
   await x.snap('picnic: finale');
+  await x.switchTo(8);
+  await x.page.evaluate(() => document.querySelectorAll('.pc-card')[0].click());
+  await startTrip(['share', 'frog', 'thief', 'cloth', 'bubble']);
+  const qs = await act();
+  await answerPicnic(qs, true);
+  await x.tick(800);
+  await x.snap('picnic share: correct');
+  /* eslint-enable no-undef */
   await x.switchTo(1);
   await x.snap('picnic: back to addition');
 }
