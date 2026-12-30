@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * 毛茸茸的小熊和小兔：在 SDF 外面包一層「一根根的毛」做體積算圖，輸出透明 WebP。
+ * 毛茸茸的小熊：在 SDF 外面包一層「一根根的毛」做體積算圖，輸出透明 WebP。
  *   PLAYWRIGHT_PATH=<playwright 模組路徑> node tools/art3d/fur.js tools/art3d/out [名稱開頭…]
  *   python tools/art3d/embed.py
  * 正交投影；X=(x-70)/20、Y=(80-y)/20，x、y 是網頁 SVG viewBox（140×160）的座標，衣服才對得上。
@@ -173,41 +173,13 @@ const O = {
   bear_armsSad: BEAR + armSrc('vec3(1.30,-.55,1.0)', 'vec3(1.02,.34,2.0)'),
   bear_head: BEAR + HEAD(0), bear_headHappy: BEAR + HEAD(1), bear_headSad: BEAR + HEAD(2), bear_headBlink: BEAR + HEAD(3)
 };
-// ---------- 小兔（畫面範圍 x 20~120、y 8~152） ----------
-const RABBIT = `
-#define VIEW vec2(20.+uv.x*100.,152.-uv.y*144.)
-mat2 rt(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
-vec3 er(vec3 p){p=mx(p)-vec3(.68,2.08,.1);p.xy*=rt(.17);return p;}
-float bod(vec3 p){return el(p-vec3(0,-1.62,0),vec3(1.24,1.3,1.18));}
-float hed(vec3 p){vec3 m=mx(p);float d=el(p-vec3(0,.52,.3),vec3(1.42,1.22,1.25));d=sm(d,el(m-vec3(.70,.12,.72),vec3(.74,.56,.62)),.5);return sm(d,el(m-vec3(.16,.02,1.48),vec3(.27,.22,.24)),.12);}
-float ear(vec3 p){vec3 e=er(p);return max(el(e,vec3(.36,1.08,.24)),-el(e-vec3(0,-.02,.27),vec3(.21,.86,.17)));}
-float skin(vec3 p){vec3 m=mx(p);float d=min(bod(p),sm(hed(p),ear(p),.15));d=min(d,cone(m,vec3(1.05,-.72,.55),vec3(.80,-1.5,1.12),.27,.33));return min(d,el(m-vec3(.80,-2.62,.55),vec3(.64,.42,.74)));}
-float occ(vec3 p){return skin(p);}
-float ml(vec2 q){return min(seg(q,vec2(0,.12),vec2(0,-.02)),min(arc(q,vec2(-.12,-.02),.12,.08),arc(q,vec2(.12,-.02),.12,.08)));}
-float ey(vec3 p){return length(mx(p).xy-vec2(.62,.52));}
-float FL(vec3 p){float l=.145;if(p.z>.7&&p.y<1.4&&p.y>-.7){l=mix(.06,l,smoothstep(.3,1.1,length(p.xy-vec2(0,.1))));l=min(l,mix(.025,.15,smoothstep(.27,.54,ey(p))));l=min(l,mix(.012,.15,smoothstep(.02,.13,ml(p.xy))));}if(p.y>1.6)l=.10;return l;}
-vec3 comb(vec3 p){if(p.y>1.7)return vec3(sign(p.x)*.2,1.,-.1);if(p.y>-.6)return vec3(p.xy-vec2(0,.35)+vec2(0,-.2),-.15);return vec3(p.x*.3,-1.,.1);}
-void fcol(vec3 p,vec3 n,out vec3 a,out vec3 b){a=vec3(.80,.74,.76);b=vec3(1.,.99,.97);vec3 e=er(p),m=mx(p);
- float k=smoothstep(1.05,.85,length((e.xy-vec2(0,-.02))/vec2(.21,.86)))*step(1.35,p.y)*step(0.,e.z);a=mix(a,vec3(.93,.52,.55),k);b=mix(b,vec3(1.,.72,.74),k);
- float z=step(.7,p.z)*step(-.7,p.y);float c=smoothstep(.40,.05,length((m.xy-vec2(.98,.16))/vec2(1.1,.85)))*z*.6;a=mix(a,vec3(1.,.55,.58),c);b=mix(b,vec3(1.,.66,.68),c);
- float o=smoothstep(.39,.29,ey(p))*z*.45;a=mix(a,vec3(.35,.22,.2),o);b=mix(b,vec3(.5,.36,.33),o);
- float w=smoothstep(.045,.025,ml(p.xy))*z;a=mix(a,vec3(.30,.13,.14),w);b=mix(b,vec3(.38,.17,.18),w);}
-vec2 solid(vec3 p){vec2 r=vec2(el(p-vec3(0,.20,1.72),vec3(.13,.09,.09)),1.);float e=el(mx(p)-vec3(.62,.52,1.36),vec3(.285,.32,.22));if(e<r.x)r=vec2(e,2.);
- float v=max(bod(p)-.13,max(p.y+.80,-(p.y+2.12)))-.03;if(v<r.x)r=vec2(v*.9,3.);for(int i=0;i<2;i++){float b=length(p-vec3(0,-1.25-.5*float(i),1.33))-.09;if(b<r.x)r=vec2(b,4.);}return r;}
-void smat(vec3 p,vec3 n,float m,inout vec3 c,inout float g){
- if(m<1.5){c=vec3(1.,.50,.56);g=.3;}
- else if(m<2.5){vec2 q=p.xy-vec2(p.x<0.?-.62:.62,.52);float r=length(q/vec2(.285,.32));c=mix(vec3(.05,.02,.02),mix(vec3(.18,.07,.05),vec3(.55,.26,.18),smoothstep(.12,-.2,q.y)),smoothstep(.40,.56,r)*smoothstep(.96,.72,r));g=.35;c=mix(c,vec3(1.45),smoothstep(.092,.074,length(q-vec2(-.075,.10))));c=mix(c,vec3(1.35),smoothstep(.045,.03,length(q-vec2(.08,-.09))));}
- else if(m<3.5){float a=atan(p.x,p.z);vec2 k=vec2(a*22.,p.y*17.);float w=abs(sin(k.x+.9*abs(fract(k.y)-.5)));c=mix(vec3(.20,.46,.78),vec3(.42,.70,.96),w)*(.86+.2*abs(sin(k.y*3.14)));c=mix(c,vec3(.95,.97,1.),step(.45,fract(p.y*1.5+.1))*step(fract(p.y*1.5+.1),.62));g=.03;}
- else{c=vec3(1.,.80,.25);g=.5;}}
-`;
-O.rabbit = RABBIT;
 (async () => {
   const out = process.argv[2], want = process.argv.slice(3);
   const b = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] });
   for (const [n, src] of Object.entries(O)) {
     if (want.length && !want.some(w => n.startsWith(w))) continue;
     const pg = await b.newPage(), t0 = Date.now();
-    const [w, h] = n === 'rabbit' ? [320, 461] : [420, 480];
+    const [w, h] = [420, 480];
     const r = await pg.evaluate(async ({ src, w, h }) => {
       const SS = 3, T = 60, c = document.createElement('canvas'); c.width = w * SS; c.height = h * SS;
       const g = c.getContext('webgl', { preserveDrawingBuffer: true, premultipliedAlpha: true, antialias: false }); if (!g) return { err: 'no webgl' };
