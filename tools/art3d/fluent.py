@@ -7,7 +7,7 @@
 import pathlib, sys
 from PIL import Image
 
-BIG = 't-rex sauropod rabbit_face cat_face dog_face frog chipmunk teddy_bear deciduous_tree evergreen_tree palm_tree umbrella_on_ground playground_slide tent birthday_cake'.split()
+BIG = 'rabbit_face cat_face dog_face frog chipmunk teddy_bear deciduous_tree evergreen_tree palm_tree umbrella_on_ground playground_slide tent birthday_cake'.split()
 NAMES = BIG + '''strawberry cookie red_apple sandwich cupcake doughnut banana watermelon
 sailboat crab spiral_shell sunflower tulip mushroom wood cloud sun candle bubbles lotus
 umbrella_with_rain_drops butterfly rainbow kite'''.split()
